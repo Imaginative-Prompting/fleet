@@ -11,6 +11,8 @@ Your coding agents (`claude`, `codex`, `agy`) run in real terminals on your Mac,
 
 [One-Shot Setup](#one-shot-setup-prompt) · [Visual Tour](#visual-tour) · [Quickstart](#quickstart) · [Architecture](#architecture) · [Docs](#documentation) · [FAQ](#faq)
 
+**Watch the video:** [https://youtu.be/73i8yjKP5V8](https://youtu.be/73i8yjKP5V8)
+
 </div>
 
 ---

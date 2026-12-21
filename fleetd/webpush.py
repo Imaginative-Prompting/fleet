@@ -1,14 +1,19 @@
-"""Pure-stdlib W3C Web Push (RFC 8030, RFC 8291 aes128gcm, RFC 8292 VAPID) with Vault-held VAPID key.
+"""Pure-stdlib W3C Web Push (RFC 8030, RFC 8291 aes128gcm, RFC 8292 VAPID).
 
 Zero third-party runtime dependencies:
   - NIST P-256 (secp256r1) curve arithmetic, ECDH, and RFC 6979 deterministic ES256 signing/verification
   - HKDF-SHA256 (RFC 5869)
   - AES-128-GCM (NIST SP 800-38D)
   - Web Push content encryption (`aes128gcm`, RFC 8291 + RFC 8188)
-  - VAPID JWT (`ES256`, RFC 8292) signed exclusively via Vault (`vault run -k fleet/VAPID_PRIVATE_KEY=...`)
+  - VAPID JWT (`ES256`, RFC 8292) signed in-process from `<FLEET_STATE_DIR>/webpush-vapid-private.json`
+    (mode `0600`) by default, or exclusively via Vault (`vault run -k fleet/VAPID_PRIVATE_KEY=...`)
+    after running `fleet push setup`
 
 Security & privacy invariants:
-  - The VAPID private key lives ONLY in Vault; NEVER written to `<FLEET_STATE_DIR>/`, temp files, or logs.
+  - By default, `fleetd` writes the VAPID private key to `<FLEET_STATE_DIR>/webpush-vapid-private.json`
+    (mode `0600`, never in temp files, API responses, or logs) and drops key bytes immediately after
+    signing. Vault-only storage (where the private key lives ONLY in Vault and is never written to
+    `<FLEET_STATE_DIR>/`) applies after running `fleet push setup`.
   - Subscription endpoints (`https://...`), `p256dh`, and `auth` are stored in `push-subscriptions.json`
     (mode `0600`), linked to trusted device revocation, and NEVER surfaced in `/api/state`, responses, or logs.
   - Test alert proof stays `proven=False` ("unproven") until an owner notification tap records `opened`.
@@ -62,8 +67,10 @@ MAX_WEBPUSH_PAYLOAD_BYTES = 3072
 WEBPUSH_RECORD_SIZE = 4096
 
 # Note on side-channel properties: pure-Python P-256 scalar multiplication is NOT constant-time.
-# It is used exclusively for this Mac's VAPID key, and the VAPID private scalar exists ONLY inside
-# the short-lived `vault run` child process (never in `fleetd` memory, state files, or logs).
+# It is used exclusively for this Mac's VAPID key. By default `fleetd` reads the key from
+# `<FLEET_STATE_DIR>/webpush-vapid-private.json` (mode `0600`) and drops it immediately after
+# signing; Vault-only mode (private scalar only inside the short-lived `vault run` child process,
+# never in `fleetd` memory or state files) applies after `fleet push setup`.
 
 # ASN.1 SubjectPublicKeyInfo prefix for uncompressed EC P-256 (prime256v1) 65-byte point
 _P256_SPKI_PREFIX = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d030107034200")
