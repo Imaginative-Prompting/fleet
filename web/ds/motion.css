@@ -1,0 +1,128 @@
+/* Fleet Deck design system: motion.
+ *
+ * Tokens (durations, easings) are in tokens.css. This file holds the
+ * keyframes, the enter and leave classes the renderer applies, and the one
+ * switch that turns it all off. Only transform and opacity move, so nothing
+ * here can hold up a tap: a control answers at its final position from the
+ * first frame. The code that plays these is in web/lib/motion.js. */
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Each bar moves inside its own range (--lo to --hi, set on the bar). */
+@keyframes bars {
+  0%,
+  100% {
+    transform: scaleY(var(--lo, 0.35));
+  }
+  40% {
+    transform: scaleY(var(--hi, 1));
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes ring {
+  from {
+    transform: scale(0.35);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Entering: a short rise out of nothing. Leaving: gone faster than it came. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -0.5));
+  }
+}
+
+/* A page arrives from the side its tab sits on. --dir is -1 or 1. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * var(--dir, 1)));
+  }
+}
+
+/* The thing that lands: a check, a word that just became true. */
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.is-entering {
+  animation: enter var(--dur-move) var(--ease-out) both;
+}
+
+.is-leaving {
+  animation: leave calc(var(--dur-move) * var(--exit)) var(--ease-in) both;
+  pointer-events: none;
+}
+
+.is-landing {
+  animation: land var(--dur-move) var(--ease-spring) both;
+}
+
+.page.is-arriving,
+.tap.is-arriving {
+  animation: page-in var(--dur-move) var(--ease-out) both;
+}
+
+/* Rows of a list that has just appeared come in one after another, briefly. */
+.is-entering[style*="--i"] {
+  animation-delay: calc(var(--i) * 24ms);
+}
+
+/* The switch. Settings sets data-motion="off"; "system" resolves to it when
+ * the device asks for reduced motion. The paused demo clock uses it too. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after,
+html[data-demo-clock-paused="1"] *,
+html[data-demo-clock-paused="1"] *::before,
+html[data-demo-clock-paused="1"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) *,
+  html:not([data-motion="on"]) *::before,
+  html:not([data-motion="on"]) *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

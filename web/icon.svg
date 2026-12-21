@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="fd-bg" cx="50%" cy="32%" r="74%">
+      <stop offset="0%" stop-color="#152038"/>
+      <stop offset="55%" stop-color="#090D16"/>
+      <stop offset="100%" stop-color="#040508"/>
+    </radialGradient>
+    <radialGradient id="fd-aura" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#FF8A48" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#040508" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fd-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7EA6E8" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#28354E" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#141A26" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="fd-lead-l" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCE8FF"/>
+    </linearGradient>
+    <linearGradient id="fd-lead-r" x1="20%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#B5CBEF"/>
+      <stop offset="100%" stop-color="#5E79AE"/>
+    </linearGradient>
+    <linearGradient id="fd-ember-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFC67E"/>
+      <stop offset="55%" stop-color="#FF7F3A"/>
+      <stop offset="100%" stop-color="#D9481E"/>
+    </linearGradient>
+    <linearGradient id="fd-ember-sh" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E45A28"/>
+      <stop offset="100%" stop-color="#9E2C12"/>
+    </linearGradient>
+    <linearGradient id="fd-azure-top" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#84EAFF"/>
+      <stop offset="52%" stop-color="#4A8CFF"/>
+      <stop offset="100%" stop-color="#6B5CFF"/>
+    </linearGradient>
+    <linearGradient id="fd-azure-sh" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#356FE0"/>
+      <stop offset="100%" stop-color="#3E32A8"/>
+    </linearGradient>
+    <linearGradient id="fd-arc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF9548" stop-opacity="0.15"/>
+      <stop offset="50%" stop-color="#8FB4D6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#70D4FF" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="fd-wake-l" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF9548" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FF9548" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fd-wake-c" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DCE8FF" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fd-wake-r" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#70D4FF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#70D4FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Studio badge frame -->
+  <rect width="512" height="512" rx="116" fill="url(#fd-bg)"/>
+  <rect x="4" y="4" width="504" height="504" rx="112" fill="none" stroke="url(#fd-rim)" stroke-width="4"/>
+  <circle cx="256" cy="242" r="196" fill="url(#fd-aura)"/>
+
+  <!-- Precision bridge orbital rings & navigation ticks -->
+  <circle cx="256" cy="288" r="176" fill="none" stroke="#26334D" stroke-width="2" opacity="0.52"/>
+  <path d="M98 308 A166 166 0 0 1 414 308" fill="none" stroke="url(#fd-arc)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M132 146 L142 156 M380 146 L370 156 M82 260 L96 260 M416 260 L430 260" stroke="#53688E" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Subtle vector thrust wakes -->
+  <path d="M153 330 L145 412 L162 412 L163 326 Z" fill="url(#fd-wake-l)"/>
+  <path d="M248 242 L256 392 L264 242 Z" fill="url(#fd-wake-c)"/>
+  <path d="M359 330 L367 412 L350 412 L349 326 Z" fill="url(#fd-wake-r)"/>
+
+  <!-- Port Escort Craft (Ember Wing - Claude) -->
+  <polygon points="164,208 86,336 146,320 164,296" fill="url(#fd-ember-top)"/>
+  <polygon points="164,208 164,296 206,330" fill="url(#fd-ember-sh)"/>
+  <polygon points="164,208 158,296 164,296" fill="#FFE6C2" opacity="0.85"/>
+
+  <!-- Starboard Escort Craft (Azure Wing - Codex/AGY) -->
+  <polygon points="348,208 426,336 366,320 348,296" fill="url(#fd-azure-top)"/>
+  <polygon points="348,208 348,296 306,330" fill="url(#fd-azure-sh)"/>
+  <polygon points="348,208 354,296 348,296" fill="#E3F8FF" opacity="0.85"/>
+
+  <!-- Apex Lead Flagship (Center Bridge Chevron) -->
+  <polygon points="256,82 184,264 256,226" fill="url(#fd-lead-l)"/>
+  <polygon points="256,82 256,226 328,264" fill="url(#fd-lead-r)"/>
+  <polygon points="256,82 249,229 256,238 263,229" fill="#9FD0FF" opacity="0.55"/>
+  <circle cx="256" cy="112" r="4.5" fill="#FFFFFF"/>
+</svg>

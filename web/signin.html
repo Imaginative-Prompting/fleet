@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  Sign in: what a device sees before Fleet knows it. The daemon sends this file.
+  It fills one marker, written once below in double braces: error. It becomes nothing
+  (first visit), the word code (the code was wrong) or the word device (it could not
+  confirm the device). Every word is here, not in the daemon.
+  It works without JavaScript and needs only the ds stylesheets, the fonts and the icon.
+-->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Sign in · Fleet Deck</title>
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/ds/tokens.css">
+  <link rel="stylesheet" href="/ds/base.css">
+  <link rel="stylesheet" href="/ds/parts.css">
+  <link rel="stylesheet" href="/ds/shell.css">
+</head>
+<body>
+  <main class="gate" data-error="{{error}}">
+    <div class="gate-brand"><img src="/icon.svg" alt="" width="20" height="20">Fleet Deck</div>
+
+    <h1 class="page-title">Sign in to Fleet Deck.</h1>
+    <p class="page-line">On your Mac, run <span class="key">fleet qr</span> and scan the code it shows. Or paste the sign-in code here.</p>
+
+    <p class="gate-note state" data-tone="negative" data-for="code" role="alert">
+      <svg class="icon state-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg>
+      <span>That code didn't work. Check it against the one on your Mac.</span>
+    </p>
+    <p class="gate-note state" data-tone="negative" data-for="device" role="alert">
+      <svg class="icon state-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg>
+      <span>Fleet couldn't confirm this device. Sign in with a code.</span>
+    </p>
+
+    <form class="gate-form" method="GET" action="/auth">
+      <label class="field">
+        <input name="token" type="password" placeholder="Sign-in code" aria-label="Sign-in code" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      </label>
+      <button class="btn" data-kind="solid" data-size="lg" type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

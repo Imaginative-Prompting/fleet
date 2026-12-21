@@ -1,0 +1,3708 @@
+{
+  "meta": {
+    "mode": "real-shaped",
+    "film_mode": false,
+    "single_account_mode": false,
+    "hide_account_switchers": false,
+    "hide_agent_browser_card": false,
+    "base_epoch": 1797264000.0,
+    "initial_clock_t": 0.0,
+    "clock_paused": false,
+    "clock_speed": 1.0,
+    "auto_reply_delay_sec": 1.2,
+    "description": "75 invented sessions across 20 projects matching live Fleet Deck API shapes."
+  },
+  "self_node": "workstation",
+  "browser_account": "claude-1",
+  "auto_relaunch_on_boot": false,
+  "unstarted_manifest_count": 2,
+  "projects": [
+    {
+      "slug": "kestrel",
+      "title": "Kestrel",
+      "shortName": "Kestrel",
+      "folder": "01-kestrel",
+      "icon": "/apps/demo/kestrel.svg",
+      "banner": "/apps/demo/kestrel-art.svg",
+      "color": "#7fb0dc",
+      "subkind": "",
+      "poRoute": "#/kestrel"
+    },
+    {
+      "slug": "atlas-board",
+      "title": "Atlas Board",
+      "shortName": "Atlas",
+      "folder": "02-atlas-board",
+      "icon": "/apps/demo/atlas-board.svg",
+      "banner": "/apps/demo/atlas-board-art.svg",
+      "color": "#6cd3c5",
+      "subkind": "",
+      "poRoute": "#/atlas-board"
+    },
+    {
+      "slug": "prism-cut",
+      "title": "Prism Cut",
+      "shortName": "Prism Cut",
+      "folder": "03-prism-cut",
+      "icon": "/apps/demo/prism-cut.svg",
+      "banner": "/apps/demo/prism-cut-art.svg",
+      "color": "#f0a45d",
+      "subkind": "Film",
+      "poRoute": "#/prism-cut"
+    },
+    {
+      "slug": "lumen-grid",
+      "title": "Lumen Grid",
+      "shortName": "Lumen",
+      "folder": "04-lumen-grid",
+      "icon": "/apps/demo/lumen-grid.svg",
+      "banner": "/apps/demo/lumen-grid-art.svg",
+      "color": "#9370ff",
+      "subkind": "",
+      "poRoute": "#/lumen-grid"
+    },
+    {
+      "slug": "drift-sim",
+      "title": "Drift Sim",
+      "shortName": "Drift Sim",
+      "folder": "05-drift-sim",
+      "icon": "/apps/demo/drift-sim.svg",
+      "banner": "/apps/demo/drift-sim-art.svg",
+      "color": "#ee7733",
+      "subkind": "",
+      "poRoute": "#/drift-sim"
+    },
+    {
+      "slug": "orbit-deck",
+      "title": "Orbit Deck",
+      "shortName": "Orbit Deck",
+      "folder": "06-orbit-deck",
+      "icon": "/apps/demo/orbit-deck.svg",
+      "banner": "/apps/demo/orbit-deck-art.svg",
+      "color": "#7aa8ff",
+      "subkind": "",
+      "poRoute": "#/orbit-deck"
+    },
+    {
+      "slug": "cipher-keep",
+      "title": "Cipher Keep",
+      "shortName": "Cipher",
+      "folder": "07-cipher-keep",
+      "icon": "/apps/demo/cipher-keep.svg",
+      "banner": "/apps/demo/cipher-keep-art.svg",
+      "color": "#5bd1a9",
+      "subkind": "",
+      "poRoute": "#/cipher-keep"
+    },
+    {
+      "slug": "solstice-mv",
+      "title": "Solstice MV",
+      "shortName": "Solstice",
+      "folder": "08-solstice-mv",
+      "icon": "/apps/demo/solstice-mv.svg",
+      "banner": "/apps/demo/solstice-mv-art.svg",
+      "color": "#f47f9b",
+      "subkind": "Film",
+      "poRoute": "#/solstice-mv"
+    },
+    {
+      "slug": "meadow-jam",
+      "title": "Meadow Jam",
+      "shortName": "Meadow",
+      "folder": "09-meadow-jam",
+      "icon": "/apps/demo/meadow-jam.svg",
+      "banner": "/apps/demo/meadow-jam-art.svg",
+      "color": "#8ec99b",
+      "subkind": "",
+      "poRoute": "#/meadow-jam"
+    },
+    {
+      "slug": "voxel-rig",
+      "title": "Voxel Rig",
+      "shortName": "Voxel Rig",
+      "folder": "10-voxel-rig",
+      "icon": "/apps/demo/voxel-rig.svg",
+      "banner": "/apps/demo/voxel-rig-art.svg",
+      "color": "#b288ff",
+      "subkind": "",
+      "poRoute": "#/voxel-rig"
+    },
+    {
+      "slug": "echo-relay",
+      "title": "Echo Relay",
+      "shortName": "Echo",
+      "folder": "11-echo-relay",
+      "icon": "/apps/demo/echo-relay.svg",
+      "banner": "/apps/demo/echo-relay-art.svg",
+      "color": "#5865f2",
+      "subkind": "",
+      "poRoute": "#/echo-relay"
+    },
+    {
+      "slug": "signal-study",
+      "title": "Signal Study",
+      "shortName": "Signal",
+      "folder": "12-signal-study",
+      "icon": "/apps/demo/signal-study.svg",
+      "banner": "/apps/demo/signal-study-art.svg",
+      "color": "#a970ff",
+      "subkind": "",
+      "poRoute": "#/signal-study"
+    },
+    {
+      "slug": "word-atlas",
+      "title": "Word Atlas",
+      "shortName": "Word Atlas",
+      "folder": "13-word-atlas",
+      "icon": "/apps/demo/word-atlas.svg",
+      "banner": "/apps/demo/word-atlas-art.svg",
+      "color": "#6ec3ee",
+      "subkind": "",
+      "poRoute": "#/word-atlas"
+    },
+    {
+      "slug": "folio-site",
+      "title": "Folio Site",
+      "shortName": "Folio",
+      "folder": "14-folio-site",
+      "icon": "/apps/demo/folio-site.svg",
+      "banner": "/apps/demo/folio-site-art.svg",
+      "color": "#78cfa2",
+      "subkind": "",
+      "poRoute": "#/folio-site"
+    },
+    {
+      "slug": "loop-reel",
+      "title": "Loop Reel",
+      "shortName": "Loop Reel",
+      "folder": "15-loop-reel",
+      "icon": "/apps/demo/loop-reel.svg",
+      "banner": "/apps/demo/loop-reel-art.svg",
+      "color": "#e8c45a",
+      "subkind": "Film",
+      "poRoute": "#/loop-reel"
+    },
+    {
+      "slug": "quill-press",
+      "title": "Quill Press",
+      "shortName": "Quill",
+      "folder": "16-quill-press",
+      "icon": "/apps/demo/quill-press.svg",
+      "banner": "/apps/demo/quill-press-art.svg",
+      "color": "#e291d4",
+      "subkind": "",
+      "poRoute": "#/quill-press"
+    },
+    {
+      "slug": "spark-bench",
+      "title": "Spark Bench",
+      "shortName": "Spark",
+      "folder": "17-spark-bench",
+      "icon": "/apps/demo/spark-bench.svg",
+      "banner": "/apps/demo/spark-bench-art.svg",
+      "color": "#ff8d5c",
+      "subkind": "",
+      "poRoute": "#/spark-bench"
+    },
+    {
+      "slug": "tempo-mix",
+      "title": "Tempo Mix",
+      "shortName": "Tempo",
+      "folder": "18-tempo-mix",
+      "icon": "/apps/demo/tempo-mix.svg",
+      "banner": "/apps/demo/tempo-mix-art.svg",
+      "color": "#5dc8e8",
+      "subkind": "",
+      "poRoute": "#/tempo-mix"
+    },
+    {
+      "slug": "beacon-ops",
+      "title": "Beacon Ops",
+      "shortName": "Beacon",
+      "folder": "19-beacon-ops",
+      "icon": "/apps/demo/beacon-ops.svg",
+      "banner": "/apps/demo/beacon-ops-art.svg",
+      "color": "#68a8ff",
+      "subkind": "",
+      "poRoute": "#/beacon-ops"
+    },
+    {
+      "slug": "studio-hq",
+      "title": "Studio HQ",
+      "shortName": "Studio HQ",
+      "folder": "20-studio-hq",
+      "icon": "/apps/demo/studio-hq.svg",
+      "banner": "/apps/demo/studio-hq-art.svg",
+      "color": "#4f82e8",
+      "subkind": "",
+      "poRoute": "#/studio-hq"
+    }
+  ],
+  "project_meta": {
+    "kestrel": {
+      "priority_tier": "P0",
+      "session_cap": 10
+    },
+    "atlas-board": {
+      "priority_tier": "P0",
+      "session_cap": 8
+    },
+    "prism-cut": {
+      "priority_tier": "P0",
+      "session_cap": 8
+    },
+    "lumen-grid": {
+      "priority_tier": "P1",
+      "session_cap": 6
+    },
+    "drift-sim": {
+      "priority_tier": "P1",
+      "session_cap": 6
+    },
+    "orbit-deck": {
+      "priority_tier": "P0",
+      "session_cap": 6
+    },
+    "cipher-keep": {
+      "priority_tier": "P1",
+      "session_cap": 4
+    },
+    "solstice-mv": {
+      "priority_tier": "P0",
+      "session_cap": 6
+    },
+    "meadow-jam": {
+      "priority_tier": "P2",
+      "session_cap": 4
+    },
+    "voxel-rig": {
+      "priority_tier": "P2",
+      "session_cap": 4
+    },
+    "echo-relay": {
+      "priority_tier": "P2",
+      "session_cap": 3
+    },
+    "signal-study": {
+      "priority_tier": "P2",
+      "session_cap": 3
+    },
+    "word-atlas": {
+      "priority_tier": "P2",
+      "session_cap": 3
+    },
+    "folio-site": {
+      "priority_tier": "P2",
+      "session_cap": 3
+    },
+    "loop-reel": {
+      "priority_tier": "P2",
+      "session_cap": 4
+    },
+    "quill-press": {
+      "priority_tier": "P2",
+      "session_cap": 3
+    },
+    "spark-bench": {
+      "priority_tier": "P2",
+      "session_cap": 3
+    },
+    "tempo-mix": {
+      "priority_tier": "P3",
+      "session_cap": 3
+    },
+    "beacon-ops": {
+      "priority_tier": "P1",
+      "session_cap": 4
+    },
+    "studio-hq": {
+      "priority_tier": "P0",
+      "session_cap": 4
+    }
+  },
+  "project_pauses": {
+    "meadow-jam": {
+      "paused": true,
+      "paused_offset_sec": -3600,
+      "paused_reason": "Holding while P0 tracks finish",
+      "paused_by": "studio-lead"
+    }
+  },
+  "accounts": [
+    {
+      "id": "claude-1",
+      "label": "Claude 1 (primary)",
+      "cli": "claude",
+      "enabled": true,
+      "logged_in": true,
+      "email": null,
+      "plan": "max_20x",
+      "five_hour_pct": 74.0,
+      "five_hour_reset_in_sec": 5460,
+      "seven_day_pct": 92.0,
+      "seven_day_reset_in_sec": 118800,
+      "five_hour_label": "5h Session",
+      "seven_day_label": "Weekly All Models",
+      "scoped_limits": [
+        {
+          "name": "Fable",
+          "percent": 88.0,
+          "reset_text": "1d 9h",
+          "source": "demo"
+        }
+      ],
+      "note": "Primary profile \u00b7 high weekly load"
+    },
+    {
+      "id": "claude-2",
+      "label": "Claude 2",
+      "cli": "claude",
+      "enabled": true,
+      "logged_in": true,
+      "email": null,
+      "plan": "max_20x",
+      "five_hour_pct": 41.0,
+      "five_hour_reset_in_sec": 9240,
+      "seven_day_pct": 68.0,
+      "seven_day_reset_in_sec": 205200,
+      "five_hour_label": "5h Session",
+      "seven_day_label": "Weekly All Models",
+      "scoped_limits": [
+        {
+          "name": "Fable",
+          "percent": 54.0,
+          "reset_text": "2d 9h",
+          "source": "demo"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "claude-3",
+      "label": "Claude 3",
+      "cli": "claude",
+      "enabled": true,
+      "logged_in": true,
+      "email": null,
+      "plan": "max_20x",
+      "five_hour_pct": 22.0,
+      "five_hour_reset_in_sec": 13400,
+      "seven_day_pct": 31.0,
+      "seven_day_reset_in_sec": 342000,
+      "five_hour_label": "5h Session",
+      "seven_day_label": "Weekly All Models",
+      "scoped_limits": [
+        {
+          "name": "Fable",
+          "percent": 26.0,
+          "reset_text": "3d 23h",
+          "source": "demo"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "claude-4",
+      "label": "Claude 4",
+      "cli": "claude",
+      "enabled": true,
+      "logged_in": true,
+      "email": null,
+      "plan": "max_20x",
+      "five_hour_pct": 11.0,
+      "five_hour_reset_in_sec": 15900,
+      "seven_day_pct": 17.0,
+      "seven_day_reset_in_sec": 414000,
+      "five_hour_label": "5h Session",
+      "seven_day_label": "Weekly All Models",
+      "scoped_limits": [
+        {
+          "name": "Fable",
+          "percent": 14.0,
+          "reset_text": "4d 19h",
+          "source": "demo"
+        }
+      ],
+      "note": "Plenty of headroom"
+    },
+    {
+      "id": "codex",
+      "label": "Codex (20x)",
+      "cli": "codex",
+      "enabled": true,
+      "logged_in": true,
+      "email": null,
+      "plan": "pro_20x",
+      "five_hour_pct": 81.0,
+      "five_hour_reset_in_sec": 4120,
+      "seven_day_pct": 94.0,
+      "seven_day_reset_in_sec": 86400,
+      "five_hour_label": "5h Window",
+      "seven_day_label": "Weekly Window",
+      "scoped_limits": [],
+      "note": "Near weekly cap \u2014 shifting new workers to codex-2"
+    },
+    {
+      "id": "codex-2",
+      "label": "Codex 2 (20x)",
+      "cli": "codex",
+      "enabled": true,
+      "logged_in": true,
+      "email": null,
+      "plan": "pro_20x",
+      "five_hour_pct": 24.0,
+      "five_hour_reset_in_sec": 14800,
+      "seven_day_pct": 33.0,
+      "seven_day_reset_in_sec": 392000,
+      "five_hour_label": "5h Window",
+      "seven_day_label": "Weekly Window",
+      "scoped_limits": [],
+      "note": ""
+    },
+    {
+      "id": "agy",
+      "label": "Antigravity (20x)",
+      "cli": "agy",
+      "enabled": true,
+      "logged_in": true,
+      "email": null,
+      "plan": "ultra_20x",
+      "five_hour_pct": 19.0,
+      "five_hour_reset_in_sec": 12200,
+      "seven_day_pct": 14.0,
+      "seven_day_reset_in_sec": 468000,
+      "five_hour_label": "5h Pool",
+      "seven_day_label": "Weekly Pool",
+      "scoped_limits": [
+        {
+          "name": "Neon",
+          "percent": 21.0,
+          "reset_text": "3h 23m",
+          "source": "demo"
+        },
+        {
+          "name": "Carbon",
+          "percent": 9.0,
+          "reset_text": "5d 10h",
+          "source": "demo"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "agy-2",
+      "label": "Antigravity 2",
+      "cli": "agy",
+      "enabled": true,
+      "logged_in": false,
+      "email": null,
+      "plan": null,
+      "five_hour_pct": null,
+      "seven_day_pct": null,
+      "scoped_limits": [],
+      "note": "Optional backup profile"
+    }
+  ],
+  "sessions": [
+    {
+      "name": "studio-lead",
+      "project": "studio-hq",
+      "cwd": "/workspace/studio-hq",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "director",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7200,
+      "last_active_offset_sec": -18,
+      "last_output_offset_sec": -18,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [
+        "needs:chrome-ext"
+      ],
+      "can_drive_chrome": false,
+      "model": "claude-opus-5-5",
+      "last_snippet": "Reviewing P0 milestone stills from Atlas Board and Solstice MV before sending the evening summary.",
+      "chat": [
+        {
+          "role": "user",
+          "text": "Give me a crisp status check across Kestrel, Atlas Board, and Solstice MV.",
+          "ts_offset_sec": -420
+        },
+        {
+          "role": "assistant",
+          "text": "All three P0 tracks are moving:\n\n- **Kestrel**: rounding fix verified; waiting on your choice for compact vs expanded summary cards.\n- **Atlas Board**: mobile scrubber + frame drawing hit 60fps in Chrome for Testing.\n- **Solstice MV**: Scene 4 render holds the GPU queue (`est 11m`); two lighting stills are ready for your pick.",
+          "thinking": "Checked latest worker reports across studio-hq.",
+          "tool_calls": [
+            {
+              "name": "fleet_list",
+              "label": "Fleet List",
+              "detail": "75 live sessions"
+            },
+            {
+              "name": "read_file",
+              "label": "Read",
+              "detail": "/workspace/studio-hq/STATE.md"
+            }
+          ],
+          "ts_offset_sec": -18
+        }
+      ]
+    },
+    {
+      "name": "quota-steward",
+      "project": "studio-hq",
+      "cwd": "/workspace/studio-hq",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7295,
+      "last_active_offset_sec": -190,
+      "last_output_offset_sec": -190,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-fable-5-2",
+      "bg_procs": [
+        {
+          "pid": 61021,
+          "etime": "03:14:22",
+          "ports": [],
+          "cmd": "python3 tools/quota_watch.py"
+        }
+      ],
+      "last_snippet": "Balanced 4 heavy workers off claude-1 (92% weekly) onto claude-3 and codex-2."
+    },
+    {
+      "name": "release-runner",
+      "project": "studio-hq",
+      "cwd": "/workspace/studio-hq",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7390,
+      "last_active_offset_sec": -520,
+      "last_output_offset_sec": -520,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Release checklist clean: zero third-party deps, zero leaked paths in dry-run tarball."
+    },
+    {
+      "name": "kestrel-director",
+      "project": "kestrel",
+      "cwd": "/workspace/kestrel",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "director",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7485,
+      "last_active_offset_sec": -95,
+      "last_output_offset_sec": -95,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-opus-5-5",
+      "last_snippet": "Posted summary card layout brief and requested staging key push for preview deploys.",
+      "chat": [
+        {
+          "role": "user",
+          "text": "[Message from kestrel-ios]: Compact summary row fits 5 items above the fold on 390px iPhone.",
+          "ts_offset_sec": -360
+        },
+        {
+          "role": "assistant",
+          "text": "Nice \u2014 I posted the side-by-side brief so the owner can pick compact vs full breakdown, and queued the throwaway staging key push in Vault.",
+          "tool_calls": [
+            {
+              "name": "fleet_post_brief",
+              "label": "Post Brief",
+              "detail": "Summary card density"
+            }
+          ],
+          "ts_offset_sec": -95
+        }
+      ]
+    },
+    {
+      "name": "kestrel-ios",
+      "project": "kestrel",
+      "cwd": "/workspace/kestrel",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7580,
+      "last_active_offset_sec": -12,
+      "last_output_offset_sec": -12,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-fable-5-2",
+      "last_snippet": "Tuning spring detent on the detail bottom sheet so swipe-down never fights nested scroll."
+    },
+    {
+      "name": "kestrel-api",
+      "project": "kestrel",
+      "cwd": "/workspace/kestrel",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7675,
+      "last_active_offset_sec": -140,
+      "last_output_offset_sec": -140,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 62104,
+          "etime": "01:42:08",
+          "ports": [
+            4173
+          ],
+          "cmd": "node dist/kestrel-api.mjs --port 4173"
+        }
+      ],
+      "last_snippet": "Batch settlement checks passing (142/142); local preview API running on :4173."
+    },
+    {
+      "name": "kestrel-sync",
+      "project": "kestrel",
+      "cwd": "/workspace/kestrel",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7770,
+      "last_active_offset_sec": -25,
+      "last_output_offset_sec": -25,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Adding optimistic offline queue replay for flaky mobile connections."
+    },
+    {
+      "name": "kestrel-map",
+      "project": "kestrel",
+      "cwd": "/workspace/kestrel",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7865,
+      "last_active_offset_sec": -310,
+      "last_output_offset_sec": -310,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 62199,
+          "etime": "00:54:11",
+          "ports": [
+            5174
+          ],
+          "cmd": "vite --port 5174"
+        }
+      ],
+      "last_snippet": "Clustered pin callouts cleanly down to 14ms paint on mid-range mobile."
+    },
+    {
+      "name": "kestrel-qa",
+      "project": "kestrel",
+      "cwd": "/workspace/kestrel",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -7960,
+      "last_active_offset_sec": -34,
+      "last_output_offset_sec": -34,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Running 390px viewport regression checks across 12 workspace flows."
+    },
+    {
+      "name": "kestrel-copy",
+      "project": "kestrel",
+      "cwd": "/workspace/kestrel",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8055,
+      "last_active_offset_sec": -2100,
+      "last_output_offset_sec": -2100,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Tightened empty-state microcopy on Shared Boards and Budget Summary."
+    },
+    {
+      "name": "atlas-lead",
+      "project": "atlas-board",
+      "cwd": "/workspace/atlas-board",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "director",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8150,
+      "last_active_offset_sec": -22,
+      "last_output_offset_sec": -22,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-opus-5-5",
+      "last_snippet": "Integrating unified Inbox + Copy Tray against the loopback demo provider."
+    },
+    {
+      "name": "atlas-player",
+      "project": "atlas-board",
+      "cwd": "/workspace/atlas-board",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8245,
+      "last_active_offset_sec": -9,
+      "last_output_offset_sec": -9,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Frame-accurate canvas drawing overlay locked to video timecode with zero jitter."
+    },
+    {
+      "name": "atlas-inbox",
+      "project": "atlas-board",
+      "cwd": "/workspace/atlas-board",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8340,
+      "last_active_offset_sec": -15,
+      "last_output_offset_sec": -15,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Wired picture-choice brief resolution and live SSE status badges."
+    },
+    {
+      "name": "atlas-feed",
+      "project": "atlas-board",
+      "cwd": "/workspace/atlas-board",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8435,
+      "last_active_offset_sec": -180,
+      "last_output_offset_sec": -180,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 63011,
+          "etime": "01:12:40",
+          "ports": [
+            7475
+          ],
+          "cmd": "node bin/atlas.mjs serve --port 7475"
+        }
+      ],
+      "last_snippet": "Project Home cards now group open questions above recent renders."
+    },
+    {
+      "name": "atlas-canvas",
+      "project": "atlas-board",
+      "cwd": "/workspace/atlas-board",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8530,
+      "last_active_offset_sec": -260,
+      "last_output_offset_sec": -260,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 63042,
+          "etime": "00:48:03",
+          "ports": [],
+          "cmd": "node scripts/tile_cache.mjs"
+        }
+      ],
+      "last_snippet": "Two-finger pinch-zoom clamps smoothly at 0.25x\u20134.0x without layout thrash."
+    },
+    {
+      "name": "atlas-tray",
+      "project": "atlas-board",
+      "cwd": "/workspace/atlas-board",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8625,
+      "last_active_offset_sec": -440,
+      "last_output_offset_sec": -440,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "One-click Copy block formats frame refs, notes, and board context cleanly."
+    },
+    {
+      "name": "prism-director",
+      "project": "prism-cut",
+      "cwd": "/workspace/prism-cut",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "director",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8720,
+      "last_active_offset_sec": -65,
+      "last_output_offset_sec": -65,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-fable-5-2",
+      "last_snippet": "Shot 14 warm vs cool dusk grade stills uploaded \u2014 waiting on the grade pick."
+    },
+    {
+      "name": "prism-render",
+      "project": "prism-cut",
+      "cwd": "/workspace/prism-cut",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8815,
+      "last_active_offset_sec": -19,
+      "last_output_offset_sec": -19,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Encoding shot-12 camera push pass through GPU queue (frame 148/240)."
+    },
+    {
+      "name": "prism-motion",
+      "project": "prism-cut",
+      "cwd": "/workspace/prism-cut",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -8910,
+      "last_active_offset_sec": -210,
+      "last_output_offset_sec": -210,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 64012,
+          "etime": "00:39:51",
+          "ports": [
+            4300
+          ],
+          "cmd": "node scripts/preview_srv.mjs --port 4300"
+        }
+      ],
+      "last_snippet": "Caption ease-in highlight curves tuned to 180ms out-cubic."
+    },
+    {
+      "name": "prism-audio",
+      "project": "prism-cut",
+      "cwd": "/workspace/prism-cut",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "stalled",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9005,
+      "last_active_offset_sec": -2040,
+      "last_output_offset_sec": -2040,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "stalled": true,
+      "stalled_idle_min": 34,
+      "stalled_reason": "No output for 34m while waiting on stem alignment lock.",
+      "last_snippet": "Waiting on narration alignment check for Act 2 beat sheet."
+    },
+    {
+      "name": "prism-storyboard",
+      "project": "prism-cut",
+      "cwd": "/workspace/prism-cut",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9100,
+      "last_active_offset_sec": -880,
+      "last_output_offset_sec": -880,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Updated Act 1 pain-point frames with cleaner 16:9 composition."
+    },
+    {
+      "name": "lumen-director",
+      "project": "lumen-grid",
+      "cwd": "/workspace/lumen-grid",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "director",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9195,
+      "last_active_offset_sec": -130,
+      "last_output_offset_sec": -130,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-opus-5-5",
+      "last_snippet": "Asked whether to gate offline asset packs behind Wi-Fi only on first launch.",
+      "pending_question": {
+        "tool": "AskUserQuestion",
+        "id": "demo-q-lumen-01",
+        "questions": [
+          {
+            "question": "Should offline shader asset packs download on Wi-Fi only by default?",
+            "header": "Offline Packs",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "Wi-Fi only (Recommended)",
+                "description": "Avoids cellular surprises; user can override per project."
+              },
+              {
+                "label": "Allow cellular under 25 MB",
+                "description": "Downloads single asset packs on 5G automatically."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "lumen-canvas",
+      "project": "lumen-grid",
+      "cwd": "/workspace/lumen-grid",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9290,
+      "last_active_offset_sec": -28,
+      "last_output_offset_sec": -28,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Inspector popover aligns cleanly on compact phone panels and narrow sidebars."
+    },
+    {
+      "name": "lumen-scheduler",
+      "project": "lumen-grid",
+      "cwd": "/workspace/lumen-grid",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9385,
+      "last_active_offset_sec": -320,
+      "last_output_offset_sec": -320,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 65022,
+          "etime": "02:18:45",
+          "ports": [
+            8090
+          ],
+          "cmd": "node server/grid-dev.mjs --port 8090"
+        }
+      ],
+      "last_snippet": "Tile cache scheduler migration passed 10,000 replay intervals."
+    },
+    {
+      "name": "lumen-index",
+      "project": "lumen-grid",
+      "cwd": "/workspace/lumen-grid",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9480,
+      "last_active_offset_sec": -1950,
+      "last_output_offset_sec": -1950,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Built fast lookup index for 4,200 core grid nodes."
+    },
+    {
+      "name": "drift-director",
+      "project": "drift-sim",
+      "cwd": "/workspace/drift-sim",
+      "cli": "claude",
+      "account": "claude-2",
+      "role": "director",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9575,
+      "last_active_offset_sec": -280,
+      "last_output_offset_sec": -280,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-fable-5-2",
+      "last_snippet": "Aerodynamic lift table calibrated within 1.8% of wind-tunnel runs."
+    },
+    {
+      "name": "drift-physics",
+      "project": "drift-sim",
+      "cwd": "/workspace/drift-sim",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9670,
+      "last_active_offset_sec": -14,
+      "last_output_offset_sec": -14,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "RK4 wind-gust integrator running at 480Hz inside WebWorker with zero GC spikes."
+    },
+    {
+      "name": "drift-webgl",
+      "project": "drift-sim",
+      "cwd": "/workspace/drift-sim",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9765,
+      "last_active_offset_sec": -175,
+      "last_output_offset_sec": -175,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 66010,
+          "etime": "01:15:02",
+          "ports": [
+            5180
+          ],
+          "cmd": "vite --port 5180"
+        }
+      ],
+      "last_snippet": "Instanced ribbon trail shader holds steady 120fps on desktop."
+    },
+    {
+      "name": "drift-telemetry",
+      "project": "drift-sim",
+      "cwd": "/workspace/drift-sim",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9860,
+      "last_active_offset_sec": -2400,
+      "last_output_offset_sec": -2400,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "CSV import parses sensor stream exports cleanly."
+    },
+    {
+      "name": "drift-worker",
+      "project": "drift-sim",
+      "cwd": "/workspace/drift-sim",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -9955,
+      "last_active_offset_sec": -610,
+      "last_output_offset_sec": -610,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 66091,
+          "etime": "00:51:30",
+          "ports": [],
+          "cmd": "python3 sim/batch_sweep.py"
+        }
+      ],
+      "last_snippet": "Completed 500-run crosswind sweep; grant cleanup queued in Vault."
+    },
+    {
+      "name": "orbit-director",
+      "project": "orbit-deck",
+      "cwd": "/workspace/orbit-deck",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "director",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10050,
+      "last_active_offset_sec": -7,
+      "last_output_offset_sec": -7,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-opus-5-5",
+      "last_snippet": "Auditing phone-size Crew density and project grouping directions."
+    },
+    {
+      "name": "orbit-demo",
+      "project": "orbit-deck",
+      "cwd": "/workspace/orbit-deck",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10145,
+      "last_active_offset_sec": -5,
+      "last_output_offset_sec": -5,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Verifying loopback isolation audit and zero-leak privacy scan on :7499."
+    },
+    {
+      "name": "orbit-ui",
+      "project": "orbit-deck",
+      "cwd": "/workspace/orbit-deck",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10240,
+      "last_active_offset_sec": -145,
+      "last_output_offset_sec": -145,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 67014,
+          "etime": "00:44:12",
+          "ports": [
+            7498
+          ],
+          "cmd": "python3 -m http.server 7498"
+        }
+      ],
+      "last_snippet": "Testing two mobile card hierarchies at 390px and 1512px."
+    },
+    {
+      "name": "orbit-sse",
+      "project": "orbit-deck",
+      "cwd": "/workspace/orbit-deck",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10335,
+      "last_active_offset_sec": -380,
+      "last_output_offset_sec": -380,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 67055,
+          "etime": "01:30:10",
+          "ports": [],
+          "cmd": "python3 tests/sse_load.py"
+        }
+      ],
+      "last_snippet": "SSE fanout stays under 2ms per broadcast with 10 concurrent listeners."
+    },
+    {
+      "name": "orbit-cli",
+      "project": "orbit-deck",
+      "cwd": "/workspace/orbit-deck",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10430,
+      "last_active_offset_sec": -920,
+      "last_output_offset_sec": -920,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "All 29 existing unit check modules passing on Python 3.14."
+    },
+    {
+      "name": "cipher-lead",
+      "project": "cipher-keep",
+      "cwd": "/workspace/cipher-keep",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "director",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10525,
+      "last_active_offset_sec": -115,
+      "last_output_offset_sec": -115,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-opus-5-5",
+      "last_snippet": "Agent Mode cap set to 12/h with two scoped delegates; 4 approvals queued."
+    },
+    {
+      "name": "cipher-auth",
+      "project": "cipher-keep",
+      "cwd": "/workspace/cipher-keep",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10620,
+      "last_active_offset_sec": -230,
+      "last_output_offset_sec": -230,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 68011,
+          "etime": "02:04:18",
+          "ports": [],
+          "cmd": "python3 tests/webauthn_vec.py"
+        }
+      ],
+      "last_snippet": "Bound WebAuthn challenge verification vectors pass 100%."
+    },
+    {
+      "name": "cipher-audit",
+      "project": "cipher-keep",
+      "cwd": "/workspace/cipher-keep",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10715,
+      "last_active_offset_sec": -31,
+      "last_output_offset_sec": -31,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Checking 24h digest rollups and first-use alert deduplication."
+    },
+    {
+      "name": "cipher-cli",
+      "project": "cipher-keep",
+      "cwd": "/workspace/cipher-keep",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10810,
+      "last_active_offset_sec": -1820,
+      "last_output_offset_sec": -1820,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Key rotation reminder horizon set to 14 days."
+    },
+    {
+      "name": "solstice-director",
+      "project": "solstice-mv",
+      "cwd": "/workspace/solstice-mv",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "director",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -10905,
+      "last_active_offset_sec": -16,
+      "last_output_offset_sec": -16,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "model": "claude-fable-5-2",
+      "last_snippet": "Scene 4 Act 2 render holding GPU; comparing title-timing pacing against beat grid."
+    },
+    {
+      "name": "solstice-gpu",
+      "project": "solstice-mv",
+      "cwd": "/workspace/solstice-mv",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11000,
+      "last_active_offset_sec": -11,
+      "last_output_offset_sec": -11,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Rendering Scene 4 volumetric bloom pass (chunk 3/6, 68% complete)."
+    },
+    {
+      "name": "solstice-cam",
+      "project": "solstice-mv",
+      "cwd": "/workspace/solstice-mv",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11095,
+      "last_active_offset_sec": -195,
+      "last_output_offset_sec": -195,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 69021,
+          "etime": "00:35:09",
+          "ports": [
+            3012
+          ],
+          "cmd": "node tools/cam_preview.mjs --port 3012"
+        }
+      ],
+      "last_snippet": "Smoothed dolly arc through Act 2 bridge transition."
+    },
+    {
+      "name": "solstice-flicker",
+      "project": "solstice-mv",
+      "cwd": "/workspace/solstice-mv",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "stalled",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11190,
+      "last_active_offset_sec": -3120,
+      "last_output_offset_sec": -3120,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "stalled": true,
+      "stalled_idle_min": 52,
+      "stalled_reason": "Worker idle 52m after Modal fallback timeout \u2014 escalated to studio-lead.",
+      "last_snippet": "Awaiting retry decision on chunk 5 temporal flicker scan."
+    },
+    {
+      "name": "solstice-grade",
+      "project": "solstice-mv",
+      "cwd": "/workspace/solstice-mv",
+      "cli": "claude",
+      "account": "claude-1",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11285,
+      "last_active_offset_sec": -2900,
+      "last_output_offset_sec": -2900,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": true,
+      "last_snippet": "Saved LUT comparison stills to review board."
+    },
+    {
+      "name": "meadow-lead",
+      "project": "meadow-jam",
+      "cwd": "/workspace/meadow-jam",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "director",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11380,
+      "last_active_offset_sec": -420,
+      "last_output_offset_sec": -420,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "paused": true,
+      "last_snippet": "Paused while P0 tracks hold GPU priority \u2014 playable build ready on branch."
+    },
+    {
+      "name": "meadow-netcode",
+      "project": "meadow-jam",
+      "cwd": "/workspace/meadow-jam",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11475,
+      "last_active_offset_sec": -640,
+      "last_output_offset_sec": -640,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 70012,
+          "etime": "01:55:44",
+          "ports": [
+            7777
+          ],
+          "cmd": "node net/relay.mjs --port 7777"
+        }
+      ],
+      "last_snippet": "4-player state rollback verified at 80ms simulated latency."
+    },
+    {
+      "name": "meadow-art",
+      "project": "meadow-jam",
+      "cwd": "/workspace/meadow-jam",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11570,
+      "last_active_offset_sec": -3400,
+      "last_output_offset_sec": -3400,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Packed 2D sprite atlas with crisp pixel snapping."
+    },
+    {
+      "name": "voxel-director",
+      "project": "voxel-rig",
+      "cwd": "/workspace/voxel-rig",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "director",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11665,
+      "last_active_offset_sec": -390,
+      "last_output_offset_sec": -390,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "IK foot-locking solver clean on uneven slopes."
+    },
+    {
+      "name": "voxel-mesh",
+      "project": "voxel-rig",
+      "cwd": "/workspace/voxel-rig",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11760,
+      "last_active_offset_sec": -29,
+      "last_output_offset_sec": -29,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Generating clean quad topology export for Blender rig check."
+    },
+    {
+      "name": "voxel-skin",
+      "project": "voxel-rig",
+      "cwd": "/workspace/voxel-rig",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11855,
+      "last_active_offset_sec": -540,
+      "last_output_offset_sec": -540,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 71022,
+          "etime": "00:41:10",
+          "ports": [],
+          "cmd": "python3 scripts/weight_bake.py"
+        }
+      ],
+      "last_snippet": "Auto-weight painting converged on shoulder twist joints."
+    },
+    {
+      "name": "echo-bot",
+      "project": "echo-relay",
+      "cwd": "/workspace/echo-relay",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -11950,
+      "last_active_offset_sec": -210,
+      "last_output_offset_sec": -210,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 72004,
+          "etime": "04:12:05",
+          "ports": [
+            8120
+          ],
+          "cmd": "python3 bot/relay_srv.py --port 8120"
+        }
+      ],
+      "cron_suspect": true,
+      "cron_reason": "Periodic webhook heartbeat polling every 30s",
+      "last_snippet": "Thread relay bridge healthy; 0 dropped webhook events in 24h."
+    },
+    {
+      "name": "echo-mod",
+      "project": "echo-relay",
+      "cwd": "/workspace/echo-relay",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12045,
+      "last_active_offset_sec": -730,
+      "last_output_offset_sec": -730,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Added rate-limit backoff and structured audit logs."
+    },
+    {
+      "name": "echo-slash",
+      "project": "echo-relay",
+      "cwd": "/workspace/echo-relay",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12140,
+      "last_active_offset_sec": -2250,
+      "last_output_offset_sec": -2250,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Slash command schema synced cleanly."
+    },
+    {
+      "name": "signal-etl",
+      "project": "signal-study",
+      "cwd": "/workspace/signal-study",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12235,
+      "last_active_offset_sec": -42,
+      "last_output_offset_sec": -42,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Tokenizing 180k anonymized chat windows into parquet shards."
+    },
+    {
+      "name": "signal-charts",
+      "project": "signal-study",
+      "cwd": "/workspace/signal-study",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12330,
+      "last_active_offset_sec": -360,
+      "last_output_offset_sec": -360,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 73018,
+          "etime": "01:08:22",
+          "ports": [
+            4190
+          ],
+          "cmd": "vite --port 4190"
+        }
+      ],
+      "last_snippet": "Built small-multiples latency histogram in vanilla SVG."
+    },
+    {
+      "name": "signal-stats",
+      "project": "signal-study",
+      "cwd": "/workspace/signal-study",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12425,
+      "last_active_offset_sec": -2550,
+      "last_output_offset_sec": -2550,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Bootstrap confidence intervals match notebook run to 4 decimals."
+    },
+    {
+      "name": "word-atlas-map",
+      "project": "word-atlas",
+      "cwd": "/workspace/word-atlas",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12520,
+      "last_active_offset_sec": -290,
+      "last_output_offset_sec": -290,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 74005,
+          "etime": "01:22:19",
+          "ports": [
+            5192
+          ],
+          "cmd": "vite --port 5192"
+        }
+      ],
+      "last_snippet": "Border polygon simplification cut GeoJSON payload by 62%."
+    },
+    {
+      "name": "word-atlas-gen",
+      "project": "word-atlas",
+      "cwd": "/workspace/word-atlas",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12615,
+      "last_active_offset_sec": -620,
+      "last_output_offset_sec": -620,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Generated 90 daily puzzle seeds with guaranteed unique shortest paths."
+    },
+    {
+      "name": "word-atlas-ui",
+      "project": "word-atlas",
+      "cwd": "/workspace/word-atlas",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12710,
+      "last_active_offset_sec": -37,
+      "last_output_offset_sec": -37,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Polishing keyboard focus ring and mobile share-card snapshot."
+    },
+    {
+      "name": "folio-web",
+      "project": "folio-site",
+      "cwd": "/workspace/folio-site",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12805,
+      "last_active_offset_sec": -240,
+      "last_output_offset_sec": -240,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 75011,
+          "etime": "00:58:12",
+          "ports": [
+            4321
+          ],
+          "cmd": "node scripts/dev.mjs --port 4321"
+        }
+      ],
+      "last_snippet": "Landing hero video poster loads in 42ms with inline SVG blur placeholder."
+    },
+    {
+      "name": "folio-docs",
+      "project": "folio-site",
+      "cwd": "/workspace/folio-site",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12900,
+      "last_active_offset_sec": -580,
+      "last_output_offset_sec": -580,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Drafted quick-start README cards for the open-source tool trio."
+    },
+    {
+      "name": "loop-director",
+      "project": "loop-reel",
+      "cwd": "/workspace/loop-reel",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "director",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -12995,
+      "last_active_offset_sec": -165,
+      "last_output_offset_sec": -165,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "paused": true,
+      "last_snippet": "Holding Loop 7 render until Solstice MV finishes its GPU batch."
+    },
+    {
+      "name": "loop-shader",
+      "project": "loop-reel",
+      "cwd": "/workspace/loop-reel",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13090,
+      "last_active_offset_sec": -490,
+      "last_output_offset_sec": -490,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 76015,
+          "etime": "01:44:50",
+          "ports": [
+            5199
+          ],
+          "cmd": "vite --port 5199"
+        }
+      ],
+      "last_snippet": "Seamless 6-second pendulum gear loop matches first and last frame exactly."
+    },
+    {
+      "name": "loop-export",
+      "project": "loop-reel",
+      "cwd": "/workspace/loop-reel",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "stalled",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13185,
+      "last_active_offset_sec": -1080,
+      "last_output_offset_sec": -1080,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "stalled": true,
+      "stalled_idle_min": 18,
+      "stalled_reason": "Waiting 18m on ffmpeg color-space tag confirmation.",
+      "last_snippet": "ProRes 422 HQ export queued pending BT.709 matrix flag."
+    },
+    {
+      "name": "quill-writer",
+      "project": "quill-press",
+      "cwd": "/workspace/quill-press",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13280,
+      "last_active_offset_sec": -21,
+      "last_output_offset_sec": -21,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Writing interactive Fourier epicycle explainer diagram for Section 3."
+    },
+    {
+      "name": "quill-math",
+      "project": "quill-press",
+      "cwd": "/workspace/quill-press",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13375,
+      "last_active_offset_sec": -450,
+      "last_output_offset_sec": -450,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 77009,
+          "etime": "00:37:15",
+          "ports": [
+            4111
+          ],
+          "cmd": "vite --port 4111"
+        }
+      ],
+      "last_snippet": "Canvas scrubber updates harmonic sliders at 60fps on iPhone."
+    },
+    {
+      "name": "spark-runner",
+      "project": "spark-bench",
+      "cwd": "/workspace/spark-bench",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13470,
+      "last_active_offset_sec": -170,
+      "last_output_offset_sec": -170,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 78014,
+          "etime": "02:33:11",
+          "ports": [],
+          "cmd": "python3 bench/eval_loop.py"
+        }
+      ],
+      "last_snippet": "Completed 42/50 structured code-review prompts with deterministic seeds."
+    },
+    {
+      "name": "spark-scorer",
+      "project": "spark-bench",
+      "cwd": "/workspace/spark-bench",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "working",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13565,
+      "last_active_offset_sec": -17,
+      "last_output_offset_sec": -17,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Aggregating pass@1 and latency percentiles across 6 model configs."
+    },
+    {
+      "name": "spark-ui",
+      "project": "spark-bench",
+      "cwd": "/workspace/spark-bench",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13660,
+      "last_active_offset_sec": -1990,
+      "last_output_offset_sec": -1990,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Added sortable breakdown table for failure categories."
+    },
+    {
+      "name": "tempo-dsp",
+      "project": "tempo-mix",
+      "cwd": "/workspace/tempo-mix",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13755,
+      "last_active_offset_sec": -530,
+      "last_output_offset_sec": -530,
+      "node": "laptop",
+      "node_label": "Laptop",
+      "remote_node": true,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 79008,
+          "etime": "01:19:40",
+          "ports": [],
+          "cmd": "python3 dsp/stem_check.py"
+        }
+      ],
+      "last_snippet": "LUFS loudness normalizer targets -14.0 LUFS within \u00b10.1 dB."
+    },
+    {
+      "name": "tempo-sync",
+      "project": "tempo-mix",
+      "cwd": "/workspace/tempo-mix",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13850,
+      "last_active_offset_sec": -2780,
+      "last_output_offset_sec": -2780,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "last_snippet": "Beat-marker JSON exporter tested against 128 BPM sample stems."
+    },
+    {
+      "name": "beacon-watch",
+      "project": "beacon-ops",
+      "cwd": "/workspace/beacon-ops",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -13945,
+      "last_active_offset_sec": -90,
+      "last_output_offset_sec": -90,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 80003,
+          "etime": "06:40:12",
+          "ports": [
+            9104
+          ],
+          "cmd": "python3 ops/metrics_srv.py --port 9104"
+        }
+      ],
+      "last_snippet": "Host memory pressure normal (612 GB free, load 4.2, GPU queue responsive)."
+    },
+    {
+      "name": "beacon-worker",
+      "project": "beacon-ops",
+      "cwd": "/workspace/beacon-ops",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "state": "blocked:auth",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -14040,
+      "last_active_offset_sec": -340,
+      "last_output_offset_sec": -340,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "blocked_auth": true,
+      "last_snippet": "Auth token expired on secondary staging mirror \u2014 waiting on re-login."
+    },
+    {
+      "name": "beacon-disk",
+      "project": "beacon-ops",
+      "cwd": "/workspace/beacon-ops",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "state": "idle+bg",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -14135,
+      "last_active_offset_sec": -410,
+      "last_output_offset_sec": -410,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": false,
+      "bg_procs": [
+        {
+          "pid": 80041,
+          "etime": "03:05:19",
+          "ports": [],
+          "cmd": "python3 ops/disk_sweep.py"
+        }
+      ],
+      "last_snippet": "Swept 48 GB of expired intermediate render frames cleanly."
+    },
+    {
+      "name": "beacon-net",
+      "project": "beacon-ops",
+      "cwd": "/workspace/beacon-ops",
+      "cli": "claude",
+      "account": "claude-1",
+      "role": "worker",
+      "state": "idle",
+      "managed": true,
+      "can_interrupt": true,
+      "started_offset_sec": -14230,
+      "last_active_offset_sec": -1100,
+      "last_output_offset_sec": -1100,
+      "node": "workstation",
+      "node_label": "Studio Desk",
+      "remote_node": false,
+      "needs_tags": [],
+      "can_drive_chrome": true,
+      "api_error_status": {
+        "state": "pending_retry",
+        "retry_in_sec": 18,
+        "error": "Upstream 529 overloaded"
+      },
+      "last_snippet": "Retrying health digest check after transient upstream 529."
+    }
+  ],
+  "parked": [
+    {
+      "name": "kestrel-onboarding",
+      "project": "kestrel",
+      "cli": "claude",
+      "account": "claude-2",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/kestrel-onboarding.md",
+      "parked_offset_sec": -4200
+    },
+    {
+      "name": "kestrel-billing",
+      "project": "kestrel",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/kestrel-billing.md",
+      "parked_offset_sec": -7800
+    },
+    {
+      "name": "atlas-theme-lab",
+      "project": "atlas-board",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/atlas-theme.md",
+      "parked_offset_sec": -5100
+    },
+    {
+      "name": "atlas-export",
+      "project": "atlas-board",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/atlas-export.md",
+      "parked_offset_sec": -9600
+    },
+    {
+      "name": "prism-cut-v1",
+      "project": "prism-cut",
+      "cli": "claude",
+      "account": "claude-1",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/prism-v1.md",
+      "parked_offset_sec": -14400
+    },
+    {
+      "name": "prism-titles",
+      "project": "prism-cut",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/prism-titles.md",
+      "parked_offset_sec": -10800
+    },
+    {
+      "name": "lumen-import",
+      "project": "lumen-grid",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/lumen-import.md",
+      "parked_offset_sec": -18200
+    },
+    {
+      "name": "lumen-render",
+      "project": "lumen-grid",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/lumen-render.md",
+      "parked_offset_sec": -21000
+    },
+    {
+      "name": "drift-terrain",
+      "project": "drift-sim",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/drift-terrain.md",
+      "parked_offset_sec": -12900
+    },
+    {
+      "name": "orbit-auth-v1",
+      "project": "orbit-deck",
+      "cli": "claude",
+      "account": "claude-3",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/orbit-auth.md",
+      "parked_offset_sec": -16200
+    },
+    {
+      "name": "solstice-beat-v1",
+      "project": "solstice-mv",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/solstice-beat.md",
+      "parked_offset_sec": -24000
+    },
+    {
+      "name": "meadow-sfx",
+      "project": "meadow-jam",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/meadow-sfx.md",
+      "parked_offset_sec": -28800
+    },
+    {
+      "name": "voxel-shaders",
+      "project": "voxel-rig",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/voxel-shaders.md",
+      "parked_offset_sec": -32400
+    },
+    {
+      "name": "signal-scrape",
+      "project": "signal-study",
+      "cli": "codex",
+      "account": "codex",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/signal-scrape.md",
+      "parked_offset_sec": -36000
+    },
+    {
+      "name": "word-atlas-print",
+      "project": "word-atlas",
+      "cli": "claude",
+      "account": "claude-2",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/word-atlas-print.md",
+      "parked_offset_sec": -41000
+    },
+    {
+      "name": "folio-blog",
+      "project": "folio-site",
+      "cli": "claude",
+      "account": "claude-4",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/folio-blog.md",
+      "parked_offset_sec": -46000
+    },
+    {
+      "name": "spark-plots",
+      "project": "spark-bench",
+      "cli": "agy",
+      "account": "agy",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/spark-plots.md",
+      "parked_offset_sec": -51000
+    },
+    {
+      "name": "beacon-alerts-v1",
+      "project": "beacon-ops",
+      "cli": "codex",
+      "account": "codex-2",
+      "role": "worker",
+      "handoff_path": "docs/handoffs/beacon-alerts.md",
+      "parked_offset_sec": -58000
+    }
+  ],
+  "briefs": [
+    {
+      "id": "brief-demo-01",
+      "session": "prism-director",
+      "project": "prism-cut",
+      "project_slug": "prism-cut",
+      "kind": "question",
+      "title": "Pick Shot 14 lighting grade (warm dusk vs cool twilight)",
+      "summary": "Both grades hold 60fps in the render pass and keep the title legibility above 7:1 contrast.\n\n- **Option A** leans warm amber to echo the Act 1 desk lamp.\n- **Option B** keeps cool twilight blue so the amber UI highlights pop harder.",
+      "po_link": "#/prism-cut/renders?piece=shot-14",
+      "refs": [
+        "po://prism-cut/renders/shot-14#f=420",
+        "po://prism-cut/boards/color-script"
+      ],
+      "choices": [
+        {
+          "label": "Option A \u2014 Warm Dusk",
+          "image_url": "/apps/demo/compare-warm.svg"
+        },
+        {
+          "label": "Option B \u2014 Cool Twilight",
+          "image_url": "/apps/demo/compare-cool.svg"
+        }
+      ],
+      "status": "open",
+      "created_offset_sec": -220,
+      "updated_offset_sec": -220
+    },
+    {
+      "id": "brief-demo-02",
+      "session": "kestrel-director",
+      "project": "kestrel",
+      "project_slug": "kestrel",
+      "kind": "question",
+      "title": "Budget summary cards: compact rows or itemized breakdown?",
+      "summary": "On 390px iPhone, compact rows show 5 ledger items above the fold; itemized cards expand subtotals inline with one less tap to inspect.",
+      "po_link": "#/kestrel/boards?piece=budget-cards",
+      "refs": [
+        "po://kestrel/boards/budget-cards"
+      ],
+      "options": [
+        "Compact rows (tap to expand)",
+        "Itemized inline cards",
+        "Compact on mobile, itemized on desktop"
+      ],
+      "status": "open",
+      "created_offset_sec": -460,
+      "updated_offset_sec": -460
+    },
+    {
+      "id": "brief-demo-03",
+      "session": "atlas-lead",
+      "project": "atlas-board",
+      "project_slug": "atlas-board",
+      "kind": "question",
+      "title": "Default Copy Tray format when pasting into a fresh session",
+      "summary": "Should one-click Copy include inline frame timestamps and short captions, or only compact `po://` refs so `po ref` fetches the rest?",
+      "po_link": "#/atlas-board/inbox",
+      "refs": [
+        "po://atlas-board/boards/inbox-flow",
+        "po://atlas-board/renders/tray-demo#f=180"
+      ],
+      "options": [
+        "Refs + short captions (Recommended)",
+        "Compact refs only"
+      ],
+      "status": "open",
+      "created_offset_sec": -720,
+      "updated_offset_sec": -720
+    },
+    {
+      "id": "brief-demo-04",
+      "session": "beacon-worker",
+      "project": "beacon-ops",
+      "project_slug": "beacon-ops",
+      "kind": "blocker",
+      "title": "Staging mirror auth token expired on secondary build host",
+      "summary": "Automated mirror sync paused after 401 from `staging-mirror.internal`. Re-authenticating the staging profile will unblock the nightly artifact check.",
+      "refs": [],
+      "options": [
+        "Rotate staging token",
+        "Skip mirror check tonight"
+      ],
+      "status": "open",
+      "created_offset_sec": -980,
+      "updated_offset_sec": -980
+    },
+    {
+      "id": "brief-demo-05",
+      "session": "solstice-director",
+      "project": "solstice-mv",
+      "project_slug": "solstice-mv",
+      "kind": "info",
+      "title": "Scene 4 render chunk 3/6 passed flicker & audio sync gates",
+      "summary": "All 1,440 frames rendered cleanly with zero dropped WebGL contexts. Remaining 3 chunks estimate ~18m total on the Mac GPU queue.",
+      "po_link": "#/solstice-mv/renders?piece=scene-04",
+      "refs": [
+        "po://solstice-mv/renders/scene-04#f=720"
+      ],
+      "options": [],
+      "status": "open",
+      "created_offset_sec": -1320,
+      "updated_offset_sec": -1320
+    },
+    {
+      "id": "brief-demo-06",
+      "session": "orbit-director",
+      "project": "orbit-deck",
+      "project_slug": "orbit-deck",
+      "kind": "question",
+      "title": "Group Crew tab by project or by activity state by default?",
+      "summary": "With 75 live sessions across 20 projects, grouping by project keeps every team together; grouping by state surfaces Working & Needs You immediately at the top.",
+      "po_link": "#/orbit-deck/boards?piece=crew-layout",
+      "refs": [
+        "po://orbit-deck/boards/crew-layout"
+      ],
+      "options": [
+        "Needs You pinned + grouped by project",
+        "Activity state sections + project switcher"
+      ],
+      "status": "open",
+      "created_offset_sec": -1680,
+      "updated_offset_sec": -1680
+    },
+    {
+      "id": "brief-demo-07",
+      "session": "kestrel-onboarding",
+      "project": "kestrel",
+      "project_slug": "kestrel",
+      "kind": "question",
+      "title": "Keep 3-step welcome carousel or jump straight to workspace?",
+      "summary": "Posted before `kestrel-onboarding` was parked for the evening; reopening resumes the same branch.",
+      "po_link": "#/kestrel/boards?piece=onboarding",
+      "refs": [
+        "po://kestrel/boards/onboarding"
+      ],
+      "options": [
+        "Jump straight in",
+        "Keep 2-card intro"
+      ],
+      "status": "open",
+      "created_offset_sec": -5400,
+      "updated_offset_sec": -5400
+    },
+    {
+      "id": "brief-demo-08",
+      "session": "archive-temp-probe",
+      "project": "spark-bench",
+      "project_slug": "spark-bench",
+      "kind": "blocker",
+      "title": "Old benchmark harness startup flag check (session closed)",
+      "summary": "Historical startup blocker from a finished temporary worker that is no longer running.",
+      "options": [
+        "Dismiss"
+      ],
+      "status": "open",
+      "created_offset_sec": -172800,
+      "updated_offset_sec": -172800
+    },
+    {
+      "id": "brief-demo-r01",
+      "session": "atlas-player",
+      "project": "atlas-board",
+      "project_slug": "atlas-board",
+      "kind": "question",
+      "title": "Frame-draw stroke color palette on dark renders",
+      "summary": "Pick default annotation ink for frame drawings.",
+      "options": [
+        "Signal Amber",
+        "Electric Cyan",
+        "Pure White"
+      ],
+      "status": "resolved",
+      "created_offset_sec": -3900,
+      "updated_offset_sec": -2800,
+      "resolved_offset_sec": -2800,
+      "chosen_option": "Signal Amber",
+      "answer": "Signal Amber \u2014 stands out on both night and daylight shots.",
+      "resolution_note": "Signal Amber \u2014 stands out on both night and daylight shots.",
+      "resolved_by": "fleet-deck"
+    },
+    {
+      "id": "brief-demo-r02",
+      "session": "drift-director",
+      "project": "drift-sim",
+      "project_slug": "drift-sim",
+      "kind": "question",
+      "title": "Enable crosswind gusts by default in Practice Mode?",
+      "summary": "Decide default wind preset for new trajectories.",
+      "options": [
+        "Calm 0 mph",
+        "Light 6 mph breeze"
+      ],
+      "status": "resolved",
+      "created_offset_sec": -7600,
+      "updated_offset_sec": -6100,
+      "resolved_offset_sec": -6100,
+      "chosen_option": "Calm 0 mph",
+      "answer": "Calm 0 mph by default, toggle breeze in one tap.",
+      "resolution_note": "Calm 0 mph by default, toggle breeze in one tap.",
+      "resolved_by": "fleet-deck"
+    },
+    {
+      "id": "brief-demo-r03",
+      "session": "studio-lead",
+      "project": "studio-hq",
+      "project_slug": "studio-hq",
+      "kind": "info",
+      "title": "Evening GPU priority assigned to Solstice MV until 13:00",
+      "summary": "Solstice MV render chunks take front of GPU queue; parallel checks keep running alongside.",
+      "options": [],
+      "status": "resolved",
+      "created_offset_sec": -11200,
+      "updated_offset_sec": -10400,
+      "resolved_offset_sec": -10400,
+      "answer": "Confirmed",
+      "resolution_note": "Confirmed",
+      "resolved_by": "fleet-deck"
+    },
+    {
+      "id": "brief-demo-r04",
+      "session": "lumen-director",
+      "project": "lumen-grid",
+      "project_slug": "lumen-grid",
+      "kind": "question",
+      "title": "Use monospace or tabular sans for metric counters?",
+      "summary": "Typography check on dashboard header.",
+      "options": [
+        "Tabular sans",
+        "Geist Mono"
+      ],
+      "status": "resolved",
+      "created_offset_sec": -15600,
+      "updated_offset_sec": -14100,
+      "resolved_offset_sec": -14100,
+      "chosen_option": "Tabular sans",
+      "answer": "Tabular sans \u2014 cleaner on mobile.",
+      "resolution_note": "Tabular sans \u2014 cleaner on mobile.",
+      "resolved_by": "fleet-deck"
+    },
+    {
+      "id": "brief-demo-s01",
+      "session": "prism-director",
+      "project": "prism-cut",
+      "project_slug": "prism-cut",
+      "kind": "question",
+      "title": "Shot 14 early rough color check (superseded)",
+      "summary": "Replaced by final warm vs cool stills.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "status": "superseded",
+      "created_offset_sec": -4800,
+      "updated_offset_sec": -220
+    }
+  ],
+  "proposals": [
+    {
+      "id": "prop-demo-01",
+      "requested_by": "prism-director",
+      "reason": "Three parallel workers to finish Act 2 lighting, caption timing, and frame QA before final export.",
+      "status": "pending",
+      "created_offset_sec": -310,
+      "items": [
+        {
+          "name": "prism-lighting",
+          "cli": "agy",
+          "account": "agy",
+          "role": "worker",
+          "cwd": "/workspace/prism-cut",
+          "prompt": "Polish Act 2 rim light passes."
+        },
+        {
+          "name": "prism-captions",
+          "cli": "codex",
+          "account": "codex-2",
+          "role": "worker",
+          "cwd": "/workspace/prism-cut",
+          "prompt": "Align burned caption word timing."
+        },
+        {
+          "name": "prism-qa",
+          "cli": "claude",
+          "account": "claude-3",
+          "role": "worker",
+          "cwd": "/workspace/prism-cut",
+          "prompt": "Run full visual diff across Act 2 frames."
+        }
+      ]
+    },
+    {
+      "id": "prop-demo-02",
+      "requested_by": "kestrel-director",
+      "reason": "Dedicated worker to audit offline IndexedDB conflict merges.",
+      "status": "pending",
+      "created_offset_sec": -840,
+      "items": [
+        {
+          "name": "kestrel-offline-qa",
+          "cli": "codex",
+          "account": "codex-2",
+          "role": "worker",
+          "cwd": "/workspace/kestrel",
+          "prompt": "Stress-check offline ledger sync."
+        }
+      ]
+    }
+  ],
+  "vault": {
+    "available": true,
+    "frozen": false,
+    "frozen_info": null,
+    "status": {
+      "agentMode": true,
+      "frozen": false,
+      "keys": 14,
+      "projects": 5,
+      "dueWithin14Days": 1,
+      "pendingApprovals": 4,
+      "lastBackup_offset_sec": -14400,
+      "backupLocation": "encrypted-local-archive",
+      "testMode": true,
+      "version": "1.4.0-demo",
+      "you": "owner"
+    },
+    "policy": {
+      "agentMode": {
+        "on": true,
+        "capPerHour": 12,
+        "changedBy": "owner (Mac)",
+        "delegates": {
+          "studio-lead": [
+            "*"
+          ],
+          "kestrel-director": [
+            "kestrel"
+          ]
+        }
+      },
+      "approveNewDeployments": true,
+      "autoShortGrants": true,
+      "batchSeconds": 15,
+      "frozen": null
+    },
+    "agent_mode": {
+      "on": true,
+      "capPerHour": 12,
+      "changedBy": "owner (Mac)",
+      "changedAt_offset_sec": -10800,
+      "delegates": {
+        "studio-lead": [
+          "*"
+        ],
+        "kestrel-director": [
+          "kestrel"
+        ]
+      }
+    },
+    "alerts": [
+      {
+        "id": "al-demo-901",
+        "at_offset_sec": -680,
+        "session": "beacon-worker",
+        "text": "First use of demo/STORAGE_READ_KEY by beacon-worker (read-only bucket scope)."
+      }
+    ],
+    "approvals": [
+      {
+        "id": "ap-demo-push-01",
+        "kind": "push",
+        "requestedBy": "kestrel-director",
+        "created_offset_sec": -190,
+        "status": "pending",
+        "phoneOK": true,
+        "delegable": false,
+        "summary": "First push of demo/OPENROUTER_API_KEY (v1) to new destination staging-preview\n\u2022 Key: demo/OPENROUTER_API_KEY (hint demo-\u2022\u2022\u20224a1f)\n\u2022 Destination: staging-preview (first time this key is pushed here)\n\u2022 Requested by: kestrel-director",
+        "approve_result": "Approved from iPhone (Face ID) \u2014 pushed demo/OPENROUTER_API_KEY (v1) to staging-preview."
+      },
+      {
+        "id": "ap-demo-grant-02",
+        "kind": "grant",
+        "requestedBy": "prism-render",
+        "created_offset_sec": -520,
+        "status": "pending",
+        "phoneOK": true,
+        "delegable": true,
+        "summary": "Grant 2h agent-use lease on demo/MEDIA_CDN_TOKEN to prism-render for preview uploads.",
+        "approve_result": "Approved \u2014 issued 2h grant gr-demo-5502 to prism-render."
+      },
+      {
+        "id": "ap-demo-revoke-03",
+        "kind": "revoke",
+        "requestedBy": "drift-worker",
+        "created_offset_sec": -940,
+        "status": "pending",
+        "phoneOK": true,
+        "delegable": true,
+        "summary": "Revoke completed grant gr-demo-4821 (demo/TELEMETRY_WRITE_KEY) for drift-worker.",
+        "approve_result": "Approved \u2014 revoked grant gr-demo-4821 cleanly."
+      },
+      {
+        "id": "ap-demo-rel-04",
+        "kind": "release",
+        "requestedBy": "cipher-lead",
+        "created_offset_sec": -1800,
+        "status": "pending",
+        "phoneOK": false,
+        "delegable": false,
+        "summary": "Install Vault update: commit 000cafe (built 14 Dec 09:30), code hash 0000111122223333444455556666777788889999 \u2014 once installed it can open all your keys"
+      }
+    ],
+    "history": [
+      {
+        "id": "ap-demo-h01",
+        "kind": "grant",
+        "requestedBy": "kestrel-api",
+        "created_offset_sec": -4400,
+        "decided_offset_sec": -4360,
+        "decidedBy": "studio-lead (delegate, agent mode)",
+        "status": "done",
+        "summary": "Grant 1h read lease on demo/MAPS_TILE_KEY to kestrel-api.",
+        "result": "Issued grant gr-demo-4901 (expires in 1h).",
+        "phoneOK": true,
+        "delegable": true
+      },
+      {
+        "id": "ap-demo-h02",
+        "kind": "push",
+        "requestedBy": "lumen-director",
+        "created_offset_sec": -8900,
+        "decided_offset_sec": -8850,
+        "decidedBy": "owner (iPhone, Face ID)",
+        "status": "done",
+        "summary": "Push demo/RENDER_CDN_KEY (v2) to lumen-preview.",
+        "result": "Pushed v2 to lumen-preview (1 target updated).",
+        "phoneOK": true,
+        "delegable": false
+      },
+      {
+        "id": "ap-demo-h03",
+        "kind": "revoke",
+        "requestedBy": "solstice-gpu",
+        "created_offset_sec": -13200,
+        "decided_offset_sec": -13180,
+        "decidedBy": "studio-lead (delegate, agent mode)",
+        "status": "done",
+        "summary": "Revoke render burst grant gr-demo-4410 for solstice-gpu.",
+        "result": "Grant gr-demo-4410 revoked.",
+        "phoneOK": true,
+        "delegable": true
+      },
+      {
+        "id": "ap-demo-h04",
+        "kind": "grant",
+        "requestedBy": "signal-etl",
+        "created_offset_sec": -19400,
+        "decided_offset_sec": -19340,
+        "decidedBy": "owner (iPhone, Face ID)",
+        "status": "denied",
+        "summary": "Grant 24h write access on demo/ARCHIVE_BUCKET_KEY to signal-etl.",
+        "result": "Denied \u2014 use read-only scope instead.",
+        "phoneOK": true,
+        "delegable": false
+      }
+    ],
+    "digest_data": {
+      "message": "Last 24h: 3 delegated grants, 1 first-use alert, 6 automatic scoped renewals.",
+      "delegated": [
+        {
+          "at_offset_sec": -4360,
+          "actor": "studio-lead",
+          "summary": "Approved 1h grant gr-demo-4901 for kestrel-api"
+        },
+        {
+          "at_offset_sec": -13180,
+          "actor": "studio-lead",
+          "summary": "Revoked grant gr-demo-4410 for solstice-gpu"
+        }
+      ],
+      "agentMode": [
+        {
+          "at_offset_sec": -10800,
+          "actor": "owner (Mac)",
+          "summary": "Agent Mode ON \u00b7 cap 12/h \u00b7 delegates: studio-lead, kestrel-director"
+        }
+      ],
+      "firstUse": [
+        {
+          "at_offset_sec": -680,
+          "actor": "beacon-worker",
+          "summary": "First use of demo/STORAGE_READ_KEY"
+        }
+      ],
+      "auto": [
+        {
+          "at_offset_sec": -1500,
+          "actor": "kestrel-api",
+          "summary": "Auto-renewed pinned runtime secret demo/MAPS_TILE_KEY"
+        },
+        {
+          "at_offset_sec": -5200,
+          "actor": "atlas-feed",
+          "summary": "Auto-renewed pinned runtime secret demo/PREVIEW_SIGNING_KEY"
+        }
+      ],
+      "alerts": [],
+      "decided": [
+        {
+          "at_offset_sec": -8850,
+          "actor": "owner (iPhone, Face ID)",
+          "summary": "Pushed demo/RENDER_CDN_KEY v2 to lumen-preview"
+        }
+      ]
+    },
+    "keys": [
+      {
+        "id": "vk-demo-01",
+        "name": "demo/OPENROUTER_API_KEY",
+        "envName": "OPENROUTER_API_KEY",
+        "project": "kestrel",
+        "provider": "OpenRouter",
+        "purpose": "Staging LLM routing",
+        "kind": "api_key",
+        "hint": "demo-\u2022\u2022\u20224a1f",
+        "agentUse": false,
+        "version": 1,
+        "addedAt_offset_sec": -864000,
+        "deployments": [
+          {
+            "destination": "kestrel-dev",
+            "version": 1
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-02",
+        "name": "demo/MAPS_TILE_KEY",
+        "envName": "MAPS_TILE_KEY",
+        "project": "kestrel",
+        "provider": "VectorTiles",
+        "purpose": "Vector map tiles",
+        "kind": "token",
+        "hint": "demo-\u2022\u2022\u20228c2e",
+        "agentUse": true,
+        "version": 3,
+        "addedAt_offset_sec": -2592000,
+        "deployments": [
+          {
+            "destination": "kestrel-dev",
+            "version": 3
+          },
+          {
+            "destination": "kestrel-staging",
+            "version": 2
+          }
+        ],
+        "stale_deployments": 1,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-03",
+        "name": "demo/LEDGER_OCR_KEY",
+        "envName": "LEDGER_OCR_KEY",
+        "project": "kestrel",
+        "provider": "VisionLab",
+        "purpose": "Document parsing",
+        "kind": "api_key",
+        "hint": "demo-\u2022\u2022\u202219bd",
+        "agentUse": true,
+        "version": 1,
+        "addedAt_offset_sec": -432000,
+        "deployments": [
+          {
+            "destination": "kestrel-staging",
+            "version": 1
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-04",
+        "name": "demo/MEDIA_CDN_TOKEN",
+        "envName": "MEDIA_CDN_TOKEN",
+        "project": "prism-cut",
+        "provider": "EdgeStore",
+        "purpose": "Preview render uploads",
+        "kind": "token",
+        "hint": "demo-\u2022\u2022\u20227f03",
+        "agentUse": true,
+        "version": 2,
+        "addedAt_offset_sec": -1296000,
+        "deployments": [
+          {
+            "destination": "prism-preview",
+            "version": 2
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-05",
+        "name": "demo/VOICE_SYNTH_KEY",
+        "envName": "VOICE_SYNTH_KEY",
+        "project": "prism-cut",
+        "provider": "VoiceLab",
+        "purpose": "Scratch voiceover reads",
+        "kind": "api_key",
+        "hint": "demo-\u2022\u2022\u20222e81",
+        "agentUse": false,
+        "version": 1,
+        "addedAt_offset_sec": -3456000,
+        "deployments": [],
+        "stale_deployments": 0,
+        "is_due": true
+      },
+      {
+        "id": "vk-demo-06",
+        "name": "demo/RENDER_CDN_KEY",
+        "envName": "RENDER_CDN_KEY",
+        "project": "lumen-grid",
+        "provider": "EdgeStore",
+        "purpose": "Preview tile uploads",
+        "kind": "api_key",
+        "hint": "demo-\u2022\u2022\u202291cc",
+        "agentUse": true,
+        "version": 2,
+        "addedAt_offset_sec": -1728000,
+        "deployments": [
+          {
+            "destination": "lumen-preview",
+            "version": 2
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-07",
+        "name": "demo/INDEX_API_KEY",
+        "envName": "INDEX_API_KEY",
+        "project": "lumen-grid",
+        "provider": "GridAPI",
+        "purpose": "Node index lookup",
+        "kind": "api_key",
+        "hint": "demo-\u2022\u2022\u202204ab",
+        "agentUse": true,
+        "version": 1,
+        "addedAt_offset_sec": -950400,
+        "deployments": [
+          {
+            "destination": "lumen-preview",
+            "version": 1
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-08",
+        "name": "demo/TELEMETRY_WRITE_KEY",
+        "envName": "TELEMETRY_WRITE_KEY",
+        "project": "drift-sim",
+        "provider": "MetricSink",
+        "purpose": "Wind-tunnel logs",
+        "kind": "token",
+        "hint": "demo-\u2022\u2022\u20225d20",
+        "agentUse": true,
+        "version": 2,
+        "addedAt_offset_sec": -604800,
+        "deployments": [
+          {
+            "destination": "drift-lab",
+            "version": 1
+          }
+        ],
+        "stale_deployments": 1,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-09",
+        "name": "demo/PREVIEW_SIGNING_KEY",
+        "envName": "PREVIEW_SIGNING_KEY",
+        "project": "atlas-board",
+        "provider": "Internal",
+        "purpose": "Signed preview links",
+        "kind": "secret",
+        "hint": "demo-\u2022\u2022\u2022aa44",
+        "agentUse": true,
+        "version": 4,
+        "addedAt_offset_sec": -2160000,
+        "deployments": [
+          {
+            "destination": "atlas-local",
+            "version": 4
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-10",
+        "name": "demo/STORAGE_READ_KEY",
+        "envName": "STORAGE_READ_KEY",
+        "project": "beacon-ops",
+        "provider": "ObjectStore",
+        "purpose": "Artifact health check",
+        "kind": "token",
+        "hint": "demo-\u2022\u2022\u20223b9e",
+        "agentUse": true,
+        "version": 1,
+        "addedAt_offset_sec": -345600,
+        "deployments": [
+          {
+            "destination": "beacon-host",
+            "version": 1
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-11",
+        "name": "demo/RENDER_QUEUE_TOKEN",
+        "envName": "RENDER_QUEUE_TOKEN",
+        "project": "solstice-mv",
+        "provider": "CloudGPU",
+        "purpose": "Burst render dispatch",
+        "kind": "token",
+        "hint": "demo-\u2022\u2022\u2022c712",
+        "agentUse": true,
+        "version": 2,
+        "addedAt_offset_sec": -777600,
+        "deployments": [
+          {
+            "destination": "gpu-burst",
+            "version": 2
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-12",
+        "name": "demo/WEBHOOK_SIGNING_SECRET",
+        "envName": "WEBHOOK_SIGNING_SECRET",
+        "project": "echo-relay",
+        "provider": "Webhook",
+        "purpose": "Relay verification",
+        "kind": "secret",
+        "hint": "demo-\u2022\u2022\u2022e019",
+        "agentUse": false,
+        "version": 1,
+        "addedAt_offset_sec": -1555200,
+        "deployments": [
+          {
+            "destination": "echo-edge",
+            "version": 1
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-13",
+        "name": "demo/BENCH_READ_TOKEN",
+        "envName": "BENCH_READ_TOKEN",
+        "project": "spark-bench",
+        "provider": "EvalStore",
+        "purpose": "Dataset fetch",
+        "kind": "token",
+        "hint": "demo-\u2022\u2022\u202266f8",
+        "agentUse": true,
+        "version": 1,
+        "addedAt_offset_sec": -518400,
+        "deployments": [],
+        "stale_deployments": 0,
+        "is_due": false
+      },
+      {
+        "id": "vk-demo-14",
+        "name": "demo/RELEASE_SIGN_KEY",
+        "envName": "RELEASE_SIGN_KEY",
+        "project": "orbit-deck",
+        "provider": "Internal",
+        "purpose": "Release manifest digest",
+        "kind": "secret",
+        "hint": "demo-\u2022\u2022\u2022f9a0",
+        "agentUse": false,
+        "version": 1,
+        "addedAt_offset_sec": -1123200,
+        "deployments": [
+          {
+            "destination": "local-release",
+            "version": 1
+          }
+        ],
+        "stale_deployments": 0,
+        "is_due": false
+      }
+    ]
+  },
+  "agent_browser": {
+    "running": true,
+    "mode": "hidden",
+    "pid": 49120,
+    "always_headed": false,
+    "auto_hide": true,
+    "port": 9222,
+    "cdp_url": "http://127.0.0.1:9222",
+    "browser": "Chrome for Testing",
+    "mcp_name": "agent-browser",
+    "mcp_version": "1.13.0",
+    "tabs": [
+      {
+        "id": "tab-01",
+        "title": "Kestrel Preview",
+        "url": "http://127.0.0.1:4173/",
+        "site": "127.0.0.1:4173"
+      },
+      {
+        "id": "tab-02",
+        "title": "Atlas Board",
+        "url": "http://127.0.0.1:7475/",
+        "site": "127.0.0.1:7475"
+      },
+      {
+        "id": "tab-03",
+        "title": "Drift Sim Lab",
+        "url": "http://127.0.0.1:5180/",
+        "site": "127.0.0.1:5180"
+      },
+      {
+        "id": "tab-04",
+        "title": "Design Tokens",
+        "url": "http://127.0.0.1:4321/tokens",
+        "site": "127.0.0.1:4321"
+      }
+    ],
+    "tab_count": 4,
+    "recent_log": [
+      {
+        "ts_offset_sec": -45,
+        "session": "kestrel-qa",
+        "cli": "agy",
+        "account": "agy",
+        "tool": "take_screenshot",
+        "site": "127.0.0.1:4173",
+        "url": "http://127.0.0.1:4173/boards",
+        "detail": "390x844"
+      },
+      {
+        "ts_offset_sec": -110,
+        "session": "atlas-inbox",
+        "cli": "agy",
+        "account": "agy",
+        "tool": "click",
+        "site": "127.0.0.1:7475",
+        "url": "http://127.0.0.1:7475/#/inbox",
+        "detail": "resolve choice"
+      },
+      {
+        "ts_offset_sec": -260,
+        "session": "orbit-ui",
+        "cli": "agy",
+        "account": "agy",
+        "tool": "resize_page",
+        "site": "127.0.0.1:7498",
+        "url": "http://127.0.0.1:7498/",
+        "detail": "1512x945"
+      },
+      {
+        "ts_offset_sec": -490,
+        "session": "studio-lead",
+        "cli": "claude",
+        "account": "claude-3",
+        "tool": "take_snapshot",
+        "site": "127.0.0.1:4321",
+        "url": "http://127.0.0.1:4321/tokens",
+        "detail": "accessibility tree"
+      }
+    ],
+    "log_count": 4,
+    "destructive_guard_note": "Demo sandbox \u2014 zero real Chrome instances touched."
+  },
+  "watchdog": {
+    "stalled_teams": [
+      {
+        "session": "solstice-flicker",
+        "idle_min": 52,
+        "reason": "Modal fallback timeout"
+      },
+      {
+        "session": "prism-audio",
+        "idle_min": 34,
+        "reason": "Waiting on narration alignment lock"
+      },
+      {
+        "session": "loop-export",
+        "idle_min": 18,
+        "reason": "Waiting on BT.709 color-space flag"
+      }
+    ],
+    "stale_locks": [],
+    "recent_actions": [
+      {
+        "ts_offset_sec": -180,
+        "kind": "escalate",
+        "session": "solstice-flicker",
+        "detail": "Escalated 52m stall to studio-lead"
+      },
+      {
+        "ts_offset_sec": -480,
+        "kind": "nudge",
+        "session": "prism-audio",
+        "detail": "Sent gentle status check after 25m quiet"
+      },
+      {
+        "ts_offset_sec": -900,
+        "kind": "skip-paused",
+        "session": "meadow-lead",
+        "detail": "Skipped paused session"
+      }
+    ]
+  },
+  "bug_reports": {
+    "ok": true,
+    "poll_interval_sec": 180.0,
+    "open_count": 2,
+    "total_count": 3,
+    "apps": {
+      "kestrel": {
+        "enabled": true,
+        "label": "Kestrel",
+        "director": "kestrel-director",
+        "open_count": 1
+      },
+      "lumen-grid": {
+        "enabled": true,
+        "label": "Lumen Grid",
+        "director": "lumen-director",
+        "open_count": 1
+      }
+    },
+    "reports": [
+      {
+        "id": "bug-demo-104",
+        "app": "kestrel",
+        "app_label": "Kestrel",
+        "state": "bug_fixing",
+        "director": "kestrel-director",
+        "text_preview": "Budget rounding showed 0.01 remainder when dividing 3 ways in EUR.",
+        "screen": "Summary Sheet",
+        "device": "Phone",
+        "browser": "Safari",
+        "version": "0.9.4",
+        "has_screenshot": true,
+        "triage_note": "Fix verified in kestrel-api; shipping in next preview."
+      },
+      {
+        "id": "bug-demo-103",
+        "app": "lumen-grid",
+        "app_label": "Lumen Grid",
+        "state": "dispatched",
+        "director": "lumen-director",
+        "text_preview": "Inspector popover close button looks low contrast in Void dark theme.",
+        "screen": "Canvas",
+        "device": "Phone",
+        "browser": "Safari",
+        "version": "1.2.1",
+        "has_screenshot": true,
+        "triage_note": "Reproduced by lumen-triage; contrast patch queued."
+      },
+      {
+        "id": "bug-demo-102",
+        "app": "kestrel",
+        "app_label": "Kestrel",
+        "state": "fixed",
+        "director": "kestrel-director",
+        "text_preview": "Imported multi-zone schedule showed end date off by one in Tokyo time.",
+        "screen": "Schedule",
+        "device": "Desktop",
+        "browser": "Safari",
+        "version": "0.9.3",
+        "has_screenshot": false,
+        "triage_note": "Fixed in kestrel-import."
+      }
+    ]
+  },
+  "security": {
+    "passkeys": [
+      {
+        "id": "demo-pk-iphone",
+        "label": "iPhone Face ID",
+        "created_offset_sec": -864000,
+        "last_used_offset_sec": -8850,
+        "sign_count": 27
+      }
+    ],
+    "passkey_enforced": true,
+    "trusted_devices": {
+      "enrolled": [
+        {
+          "stable_id": "demo-dev-studio",
+          "node_key": "demo-nk-01",
+          "label": "Studio Desk",
+          "os": "macOS",
+          "ip": "loopback",
+          "enrolled_offset_sec": -1728000,
+          "enrolled_by": "owner"
+        },
+        {
+          "stable_id": "demo-dev-phone",
+          "node_key": "demo-nk-02",
+          "label": "iPhone",
+          "os": "iOS",
+          "ip": "loopback",
+          "enrolled_offset_sec": -864000,
+          "enrolled_by": "passkey"
+        }
+      ],
+      "pending": [],
+      "updated_at": 1797264000.0
+    }
+  },
+  "system": {
+    "disk_free_gb": 612.4,
+    "disk_total_gb": 2000.0,
+    "caffeinate_running": true,
+    "tailscale_ip": null,
+    "tailscale_dns": null,
+    "tailscale_owner_login": null,
+    "tailscale_https_capable": false,
+    "tailscale_https_active": false,
+    "gpu_status": "solstice-gpu:scene-04-chunk-3 (running 4m)",
+    "gpu": {
+      "available": true,
+      "updated": "11:14",
+      "order": [
+        "solstice-mv",
+        "prism-cut",
+        "atlas-board",
+        "kestrel",
+        "loop-reel"
+      ],
+      "hold": null,
+      "holder": {
+        "who": "solstice-gpu",
+        "label": "scene-04-chunk-3",
+        "kind": "render",
+        "elapsed": "4m 18s",
+        "est": "11m",
+        "cmd": "render --scene 04 --chunk 3"
+      },
+      "warnings": [],
+      "modal": {
+        "on": true,
+        "max": 8,
+        "running": [
+          "solstice-mv:stills-05",
+          "prism-cut:shot-14"
+        ],
+        "waiting": []
+      },
+      "parallel": {
+        "max": 12,
+        "running": [
+          "kestrel-qa:mobile-flow",
+          "atlas-inbox:check-390",
+          "orbit-demo:deck-stills"
+        ],
+        "waiting": []
+      },
+      "queue": [
+        {
+          "pos": 1,
+          "who": "prism-render",
+          "label": "shot-12-push",
+          "kind": "render",
+          "waiting": "2m",
+          "est": "6m"
+        },
+        {
+          "pos": 2,
+          "who": "solstice-gpu",
+          "label": "scene-04-chunk-4",
+          "kind": "render",
+          "waiting": "1m",
+          "est": "11m"
+        }
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "workstation",
+      "label": "Studio Desk",
+      "role": "hub",
+      "is_self": true,
+      "online": true,
+      "latency_ms": 0,
+      "gpu_label": "M-series Ultra \u00b7 256 GB",
+      "error": null,
+      "system": {
+        "disk_free_gb": 612.4,
+        "gpu_status": "solstice-gpu:scene-04-chunk-3",
+        "gpu": {
+          "available": true,
+          "updated": "11:14",
+          "order": [
+            "solstice-mv",
+            "prism-cut",
+            "atlas-board",
+            "kestrel",
+            "loop-reel"
+          ],
+          "hold": null,
+          "holder": {
+            "who": "solstice-gpu",
+            "label": "scene-04-chunk-3",
+            "kind": "render",
+            "elapsed": "4m 18s",
+            "est": "11m",
+            "cmd": "render --scene 04 --chunk 3"
+          },
+          "warnings": [],
+          "modal": {
+            "on": true,
+            "max": 8,
+            "running": [
+              "solstice-mv:stills-05",
+              "prism-cut:shot-14"
+            ],
+            "waiting": []
+          },
+          "parallel": {
+            "max": 12,
+            "running": [
+              "kestrel-qa:mobile-flow",
+              "atlas-inbox:check-390",
+              "orbit-demo:deck-stills"
+            ],
+            "waiting": []
+          },
+          "queue": [
+            {
+              "pos": 1,
+              "who": "prism-render",
+              "label": "shot-12-push",
+              "kind": "render",
+              "waiting": "2m",
+              "est": "6m"
+            },
+            {
+              "pos": 2,
+              "who": "solstice-gpu",
+              "label": "scene-04-chunk-4",
+              "kind": "render",
+              "waiting": "1m",
+              "est": "11m"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "laptop",
+      "label": "Laptop",
+      "role": "peer",
+      "is_self": false,
+      "online": true,
+      "latency_ms": 14,
+      "gpu_label": "M-series Max \u00b7 64 GB",
+      "error": null,
+      "system": {
+        "disk_free_gb": 284.0,
+        "gpu_status": "Free",
+        "gpu": {
+          "available": true,
+          "holder": null,
+          "hold": null
+        }
+      }
+    }
+  ],
+  "initial_onetap": {
+    "id": "tap-demo-01",
+    "session": "kestrel-qa",
+    "title": "Tap needed",
+    "why": "kestrel-qa hit a human check",
+    "page_title": "Preview Check",
+    "page_url": "/apps/demo/onetap-check.html",
+    "ttl_sec": 180.0
+  },
+  "workspaces": [
+    "/workspace/studio-hq",
+    "/workspace/kestrel",
+    "/workspace/atlas-board",
+    "/workspace/prism-cut",
+    "/workspace/orbit-deck"
+  ],
+  "timeline": [],
+  "curves": []
+}

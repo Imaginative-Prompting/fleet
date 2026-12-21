@@ -1,0 +1,63 @@
+<!doctype html>
+<!--
+  Waiting to be let in: what a device sees when it is on the private network and Fleet has
+  not let it in yet. The daemon sends this file. It fills one marker, written once below in
+  double braces: device. It becomes the name this device is listed under in Settings,
+  HTML-escaped, or nothing when it has no name (never an id). Every word is here, not in
+  the daemon.
+  It works without JavaScript: the button asks again. With it, the page asks again by
+  itself four times in the first 75 seconds and whenever it is looked at again, and no more,
+  because the daemon writes a line down every time it turns a device away.
+  It needs only the ds stylesheets, the fonts and the icon, the same files as sign-in.
+-->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Waiting · Fleet Deck</title>
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/ds/tokens.css">
+  <link rel="stylesheet" href="/ds/base.css">
+  <link rel="stylesheet" href="/ds/parts.css">
+  <link rel="stylesheet" href="/ds/shell.css">
+</head>
+<body>
+  <main class="gate">
+    <div class="gate-brand"><img src="/icon.svg" alt="" width="20" height="20">Fleet Deck</div>
+
+    <h1 class="page-title">This device is waiting to be let in.</h1>
+    <p class="page-line">On a device that's already signed in, open Fleet Deck, go to Settings and allow this one with Face ID.</p>
+    <p class="gate-tip gate-named">It's listed there as <strong>{{device}}</strong>.</p>
+
+    <div class="gate-actions">
+      <a class="btn" data-size="lg" href="">Check again</a>
+    </div>
+  </main>
+
+  <script>
+    // Ask again a few times, then leave it to the button. A page nobody is looking at does not ask.
+    (() => {
+      let busy = false;
+      const check = async () => {
+        if (busy || document.hidden) return;
+        busy = true;
+        try {
+          const r = await fetch(location.href, { cache: "no-store", credentials: "same-origin" });
+          if (r.ok) location.reload();
+        } catch {
+          // offline or the Mac is asleep: the button still asks
+        }
+        busy = false;
+      };
+      for (const seconds of [5, 15, 35, 75]) setTimeout(check, seconds * 1000);
+      document.addEventListener("visibilitychange", check);
+    })();
+  </script>
+</body>
+</html>

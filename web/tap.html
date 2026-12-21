@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="One Tap">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>One Tap</title>
+  <!-- Its own small server may send only the files in fleetd/tap_server.py's list. Adding one here means adding it there. -->
+  <link rel="manifest" href="/tap.webmanifest?v=__BUILD__">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png?v=__BUILD__">
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/ds/tokens.css">
+  <link rel="stylesheet" href="/ds/base.css">
+  <link rel="stylesheet" href="/ds/parts.css">
+  <link rel="stylesheet" href="/ds/shell.css">
+  <link rel="stylesheet" href="/ds/views.css">
+  <link rel="stylesheet" href="/ds/motion.css">
+  <script type="module" src="/tap.js?v=__BUILD__"></script>
+</head>
+<body>
+  <main id="tap"></main>
+  <div class="toasts" role="status" aria-live="polite"><div id="toasts"></div></div>
+  <noscript>One Tap needs JavaScript.</noscript>
+</body>
+</html>

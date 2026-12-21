@@ -1,0 +1,248 @@
+/* Fleet Deck design system: tokens.
+ *
+ * The one place a raw color, size, radius or duration may appear. Everything
+ * else in web/ds reads these names. Direction: docs/design/REDESIGN.md.
+ *
+ * Base: the house system (monochrome, warm graphite on black, white ink as
+ * the only emphasis, color only for state and always with a word or shape).
+ * Departures are listed in REDESIGN.md section 3. */
+
+/* Three faces, three roles, never swapped:
+ *   Bricolage Grotesque  statements and titles, weight 500 only
+ *   Instrument Sans      UI and body
+ *   Geist Mono           every number, time, percentage and key name */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque-var.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans-var.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Letters the first file lacks (ł, ő, ş, ž and the like) and a few arrows, so a
+ * session's name or a message never changes face in the middle of a word. Each
+ * range lists only what its file adds, so it is fetched only when a page needs it. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans-var-latin-ext.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-0101, U+0103-0130, U+0132-0151, U+0154-017E, U+01CD-0233, U+0237, U+02C7, U+0302, U+0306-0307,
+    U+030A-030C, U+0312, U+0326-0328, U+1E00-1EFF;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans-var-symbols.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+02D8-02D9, U+02DB, U+02DD, U+2030, U+2190, U+2192, U+2194-2199;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono-var-latin.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-head: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  /* Type: five sizes, each with its line. */
+  --size-12: 12px;
+  --line-12: 16px;
+  --size-14: 14px;
+  --line-14: 20px;
+  --size-16: 16px;
+  --line-16: 24px;
+  --size-20: 20px;
+  --line-20: 26px;
+  --size-28: 28px;
+  --line-28: 32px;
+  --track-head: -0.02em;
+  --track-title: -0.025em;
+
+  /* Body follows the hand: 16 on touch, 14 at pointer density (below). */
+  --text-body: var(--size-16);
+  --line-body: var(--line-16);
+
+  /* Space: one scale. */
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-48: 48px;
+  --s-64: 64px;
+
+  /* Rhythm: four distances, one meaning each. These replace boxes. */
+  --gap-bound: var(--s-4); /* parts of one thing */
+  --gap-icon: var(--s-8); /* an icon and its word */
+  --gap-item: var(--s-12); /* things side by side in one row */
+  --gap-label: var(--s-8); /* a section label to its list */
+  --gap-group: var(--s-32); /* groups inside one section */
+  --gap-section: var(--s-48); /* sections of a page */
+  --row-pad: 14px; /* a row's own top and bottom */
+  --gutter: var(--s-20); /* page edge to content */
+
+  /* Shape: the radius follows the size of the thing. */
+  --radius-8: 8px; /* chips at pointer density, counts, small controls */
+  --radius-12: 12px; /* 32px controls, fields at pointer density, touch chips */
+  --radius-16: 16px; /* 44px controls, surfaces, the picture, toasts, menus */
+  --radius-24: 24px; /* sheets, dialogs, the composer */
+  --radius-full: 999px; /* switches, counts, the send button */
+
+  /* Controls follow the hand too. */
+  --control: 44px;
+  --control-lg: 52px;
+  --control-sm: 36px;
+  --control-radius: var(--radius-16);
+  --control-sm-radius: var(--radius-12);
+  --row-min: 64px;
+  --icon: 22px;
+
+  /* Motion. Exits run at --exit of their duration. */
+  --dur-press: 120ms;
+  --dur-quick: 200ms;
+  --dur-move: 320ms;
+  --dur-sheet: 440ms;
+  --exit: 0.6;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.36, 0.5, 1); /* overshoots: only for short travel (a knob, a check) */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* a long travel: fast off the mark, a long settle, never past its place */
+  --rise: 8px; /* how far an entering thing travels */
+
+  /* Layout. */
+  --sidebar: 220px;
+  --tabbar: 56px;
+  --column: 720px;
+  --measure: 560px; /* reading text at 16 px: about 72 characters a line */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Pointer density: a mouse or trackpad on a wide screen. */
+@media (min-width: 900px) and (pointer: fine) {
+  :root {
+    --text-body: var(--size-14);
+    --line-body: var(--line-14);
+    --control: 32px;
+    --control-lg: 40px;
+    --control-sm: 28px;
+    --control-radius: var(--radius-12);
+    --control-sm-radius: var(--radius-8);
+    --row-min: 48px;
+    --row-pad: 10px;
+    --icon: 18px;
+  }
+}
+
+@media (min-width: 900px) {
+  :root {
+    --gutter: var(--s-32);
+  }
+}
+
+/* Dark: the look. Graphite on black. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #000000;
+  --surface: #151513;
+  --sheet: #1b1a18;
+  --scrim: rgba(0, 0, 0, 0.62);
+  --veil: rgba(0, 0, 0, 0.78); /* chrome that content scrolls under */
+
+  --fill: rgba(234, 228, 214, 0.09);
+  --fill-hover: rgba(234, 228, 214, 0.13);
+  --fill-press: rgba(234, 228, 214, 0.18);
+  --track: rgba(234, 228, 214, 0.14);
+
+  --hair: rgba(234, 228, 214, 0.1);
+  --edge: rgba(234, 228, 214, 0.2);
+
+  --ink-1: #f1efea;
+  --ink-2: #a7a49c;
+  --ink-3: #8a877f; /* 5.8:1 on black, 4.8:1 on a sheet, 4.6:1 on the selected row: lifted from the house 4.3:1 so 12 px text passes on every surface */
+  --ink-4: #56544d; /* decoration and disabled only */
+
+  --solid: #f7f6f2;
+  --solid-hover: #dedcd6;
+  --on-solid: #0b0b0a;
+  --ring: rgba(247, 246, 242, 0.7);
+  --selection: rgba(247, 246, 242, 0.2);
+
+  /* State: always with a word or a shape. */
+  --positive: #52e3a4;
+  --positive-bg: rgba(40, 230, 150, 0.12);
+  --warning: #ffc934;
+  --warning-bg: rgba(250, 160, 0, 0.14);
+  --negative: #ff9592;
+  --negative-bg: rgba(255, 60, 70, 0.16);
+  --info: #7ab8ff;
+  --info-bg: rgba(0, 120, 255, 0.2);
+
+  --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Light: paper. Same names, same roles. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --canvas: #fdfdfc;
+  --surface: #f3f2ee;
+  --sheet: #ffffff;
+  --scrim: rgba(20, 18, 14, 0.36);
+  --veil: rgba(253, 253, 252, 0.82);
+
+  --fill: rgba(38, 33, 20, 0.06);
+  --fill-hover: rgba(38, 33, 20, 0.1);
+  --fill-press: rgba(38, 33, 20, 0.14);
+  --track: rgba(38, 33, 20, 0.12);
+
+  --hair: rgba(38, 33, 20, 0.1);
+  --edge: rgba(38, 33, 20, 0.2);
+
+  --ink-1: #1b1a17;
+  --ink-2: #57544d;
+  --ink-3: #6a675f; /* 5.5:1 on the canvas, 4.6:1 on the selected row */
+  --ink-4: #a8a59c;
+
+  --solid: #141412;
+  --solid-hover: #34332f;
+  --on-solid: #fbfaf7;
+  --ring: rgba(20, 20, 18, 0.6);
+  --selection: rgba(20, 20, 18, 0.14);
+
+  --positive: #0e7a4c;
+  --positive-bg: rgba(16, 160, 96, 0.12);
+  --warning: #8a5a00;
+  --warning-bg: rgba(250, 160, 0, 0.16);
+  --negative: #c1272f;
+  --negative-bg: rgba(230, 30, 50, 0.1);
+  --info: #1d5fd0;
+  --info-bg: rgba(0, 110, 255, 0.1);
+
+  --shadow-pop: 0 16px 40px -14px rgba(40, 32, 16, 0.22), 0 2px 8px rgba(40, 32, 16, 0.08);
+}

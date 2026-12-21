@@ -1,0 +1,39 @@
+{
+  "session_patches": {
+    "folio-ui": {
+      "state": "blocked:auth",
+      "blocked_auth": true,
+      "stalled": false,
+      "stalled_reason": "",
+      "stalled_idle_min": 0,
+      "last_snippet": "Signed out — sign in again on the Mac.",
+      "activity_summary": "Signed out — sign in again on the Mac."
+    }
+  },
+  "extra_tap_requests": [
+    {
+      "id": "tap-still-02",
+      "session": "atlas-ui",
+      "who": "atlas-ui",
+      "title": "A page needs your tap",
+      "why": "atlas-ui hit a sign-in check",
+      "page_title": "Staging Sign-In",
+      "page_url": "/apps/demo/onetap-check.html",
+      "ttl_sec": 150.0,
+      "unlocked": false,
+      "always_active": false
+    },
+    {
+      "id": "tap-still-03",
+      "session": "drift-ui",
+      "who": "drift-ui",
+      "title": "A page needs your tap",
+      "why": "drift-ui hit a human check",
+      "page_title": "Preview Check",
+      "page_url": "/apps/demo/onetap-check.html",
+      "ttl_sec": 120.0,
+      "unlocked": false,
+      "always_active": false
+    }
+  ]
+}

@@ -1,0 +1,1766 @@
+#!/usr/bin/env python3
+"""Fleet CLI: unified orchestration, account manager, proposal approvals, and Trip Mode."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+# Resolve repo root cleanly even through ~/.local/bin/fleet symlink
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from fleetd.agent_browser import (
+    agent_browser_status,
+    hide_agent_browser,
+    read_agent_browser_audit,
+    restart_agent_browser,
+    set_auto_hide,
+    show_agent_browser,
+    start_agent_browser,
+    stop_agent_browser,
+)
+from fleetd.briefs import (
+    list_briefs,
+    load_project_pauses,
+    post_brief_via_daemon_or_local,
+    resolve_brief_via_daemon_or_local,
+    set_project_pause_via_daemon_or_local,
+)
+from fleetd.config import (
+    DEFAULT_PORT,
+    account_cli,
+    get_auto_relaunch_on_boot,
+    get_browser_account,
+    get_chief_self_heal,
+    get_or_create_auth_token,
+    get_orphan_auto_relaunch,
+    set_auto_relaunch_on_boot,
+    set_chief_self_heal,
+    set_orphan_auto_relaunch,
+)
+from fleetd.iterm import close_dead_shell_tabs, focus_tab, test_iterm_tab
+from fleetd.messaging import (
+    find_exact_session,
+    find_session,
+    interrupt_session_via_daemon_or_local,
+    list_sessions,
+    list_sessions_via_daemon_or_local,
+    peek_session_via_daemon_or_local,
+    send_message_via_daemon_or_local,
+)
+from fleetd.extensions import (
+    CLI_BROWSER_ACTION_HOOKS,
+    CLI_SUBCOMMAND_HOOKS,
+    load_extensions,
+)
+from fleetd.nodes import init_self_node, load_nodes_config, remove_peer, upsert_peer
+from fleetd.owner import DEFAULT_OWNER_NAME, add_owner_cli_flag
+from fleetd.pins import (
+    get_seat_no_auto_relaunch,
+    relaunch_seat_in_place,
+    set_seat_no_auto_relaunch,
+)
+from fleetd.profiles import (
+    account_statuses,
+    init_profiles,
+    login_account,
+    mask_email,
+    register_agent_browser_mcp_all,
+    set_account_enabled,
+    set_account_expected_email,
+)
+from fleetd.security import enroll_self_device, load_trusted_devices, revoke_device
+from fleetd.server import run_server
+from fleetd.spawner import (
+    approve_proposal,
+    is_agent_caller,
+    list_parked_sessions,
+    list_proposals,
+    park_via_daemon_or_local,
+    propose_spawn,
+    reject_proposal,
+    relaunch_manifest,
+    reopen_via_daemon_or_local,
+    set_browser_account_via_daemon_or_local,
+    set_session_tags_via_daemon_or_local,
+    spawn_session,
+    spawn_via_daemon_or_local,
+)
+from fleetd.trip import (
+    codex_remote_control_status,
+    disable_tailscale_https,
+    pair_codex_terminal,
+    pair_info,
+    run_doctor,
+    setup_tailscale_https,
+    switch_codex_rc_to_terminal,
+    tailscale_https_status,
+    trip_off,
+    trip_on,
+    trip_status,
+)
+from fleetd.usage import collect_all_usage, probe_all_accounts, usage_from_daemon
+
+
+def _print_json(data: object) -> None:
+    print(json.dumps(data, indent=2))
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    sessions = list_sessions_via_daemon_or_local()
+    proposals = list_proposals(status="pending")
+    browser_acc = get_browser_account()
+    if args.json:
+        _print_json({"browser_account": browser_acc, "sessions": sessions, "pending_proposals": proposals})
+        return 0
+    if proposals:
+        print(f"PENDING PROPOSALS ({len(proposals)}):")
+        for p in proposals:
+            names = ", ".join(f"{i['name']}[{i['cli']}]" for i in p["items"])
+            print(f"  {p['id']}  by {p['requested_by']}  ({len(p['items'])}) -> {names}")
+            if p.get("reason"):
+                print(f"     reason: {p['reason']}")
+        print()
+    if not sessions:
+        print("No live sessions found.")
+        return 0
+    multi_node = len({str(s.get("node") or "") for s in sessions if s.get("node")}) > 1
+    print(f"LIVE SESSIONS ({len(sessions)})  [browser account: {browser_acc or 'none'}]:")
+    dead_socks: list[tuple[str, str]] = []
+    for s in sessions:
+        tag = "DIR" if s["role"] == "director" else "WRK"
+        ctrl = "pty" if s["managed"] else "ext"
+        q = f" +{s['queue_len']}q" if s.get("queue_len") else ""
+        ch = " [chrome*]" if (s.get("can_drive_chrome") and s.get("needs_chrome_ext")) else (
+            " [chrome]" if s.get("can_drive_chrome") else (
+                " [chrome!]" if s.get("needs_chrome_ext") else ""
+            )
+        )
+        sock_flag = ""
+        if s.get("managed") and s.get("sock_ok") is False:
+            sock_flag = " [sock!]"
+            dead_socks.append((str(s["name"]), str(s.get("sock_error") or "unreachable")))
+        node_tag = f" @{s['node']}" if (multi_node and s.get("node")) else ""
+        print(
+            f"  [{tag}] {s['name']:28} {s['cli']:6} {s['account']:10} "
+            f"{s['state']:8}{q:4} {ctrl:3}{sock_flag}{ch}{node_tag}  {s.get('cwd') or ''}"
+        )
+    if dead_socks:
+        print("\nDEAD FLEET SOCKETS (Claude sessions still deliver via native UDS):")
+        for sname, serr in dead_socks:
+            print(f"  ! {sname}: {serr}")
+    return 0
+
+
+def cmd_usage(args: argparse.Namespace) -> int:
+    if getattr(args, "probe", False):
+        data = probe_all_accounts(args.account)
+    else:
+        data = None if args.refresh else usage_from_daemon(timeout_sec=2.0)
+        if data is None:
+            data = collect_all_usage(force_refresh=args.refresh)
+    if args.json:
+        _print_json(data)
+        return 0
+    if data.get("probe_errors"):
+        print("PROBE WARNINGS:")
+        for k, v in data["probe_errors"].items():
+            print(f"  {k}: {v}")
+        print()
+    if data.get("account_identity_alerts"):
+        print("ACCOUNT IDENTITY ALERTS:")
+        for al in data["account_identity_alerts"]:
+            print(f"  ! {al.get('message')}")
+        print()
+    print("ACCOUNTS & USAGE:")
+    for a in data["accounts"]:
+        en = "" if a["enabled"] else " [disabled]"
+        auth = a.get("email") or ("logged in" if a["logged_in"] else "NOT LOGGED IN")
+        five = f"{a['five_hour_pct']:.0f}%" if a.get("five_hour_pct") is not None else "—"
+        seven = f"{a['seven_day_pct']:.0f}%" if a.get("seven_day_pct") is not None else "—"
+        print(
+            f"  {a['id']:10} ({a['cli']:6}){en:11} 5h: {five:5} ↻ {a['five_hour_reset_text']:9} "
+            f"| 7d: {seven:5} ↻ {a['seven_day_reset_text']:9} | {auth}"
+        )
+        if a.get("cli") == "codex" and a.get("credits_balance") is not None and "credits" not in str(a.get("note") or ""):
+            print(f"     credits: {a['credits_balance']}")
+        if a.get("note"):
+            print(f"     {a['note']}")
+    sys_i = data["system"]
+    print(
+        f"\nSYSTEM: Disk {sys_i.get('disk_free_gb')} GB free | Awake: {'ON' if sys_i.get('caffeinate_running') else 'OFF'} | "
+        f"Tailscale: {sys_i.get('tailscale_ip') or ('connected' if sys_i.get('tailscale_connected') else 'not connected')}"
+    )
+    print(f"GPU: {sys_i['gpu_status']}")
+    return 0
+
+
+def cmd_accounts(args: argparse.Namespace) -> int:
+    sub = args.subcmd or "status"
+    if sub == "init":
+        res = init_profiles(install_shell=not args.no_shell, install_mcp=not args.no_mcp)
+        _print_json(res)
+        return 0
+    if sub == "status":
+        st = account_statuses()
+        if args.json:
+            _print_json(st)
+            return 0
+        for a in st:
+            en = "enabled" if a.get("enabled", True) else "disabled"
+            li = "LOGGED IN" if a.get("logged_in") else "logged out"
+            br = " [BROWSER]" if a.get("is_browser_account") else ""
+            em = a.get("email") or a.get("detail") or ""
+            exp_txt = str(a.get("login_expires_text") or "").strip()
+            exp_col = f"  [login: {exp_txt}]" if exp_txt else ""
+            print(f"  {a['id']:10} {a['cli']:6} {en:9} {li:10}{br:10} {em}{exp_col}")
+        return 0
+    if sub == "browser":
+        if not args.target:
+            cur = get_browser_account()
+            if args.json:
+                _print_json({"browser_account": cur})
+            else:
+                print(cur or "none")
+            return 0
+        target_acc = None if args.target.lower() in ("none", "off", "clear", "-") else args.target
+        res = set_browser_account_via_daemon_or_local(
+            target_acc,
+            actor=os.environ.get("FLEET_SESSION_NAME") or "cli",
+            reason=str(getattr(args, "reason", "") or ""),
+            restart_tagged=not bool(getattr(args, "no_restart", False)),
+            force_restart=bool(getattr(args, "force_restart", False)),
+        )
+        _print_json(res)
+        return 0
+    if sub == "login":
+        if not args.target:
+            sys.exit("Usage: fleet accounts login <account-id>")
+        return login_account(args.target)
+    if sub in ("enable", "disable"):
+        if not args.target:
+            sys.exit(f"Usage: fleet accounts {sub} <account-id>")
+        res = set_account_enabled(
+            args.target,
+            sub == "enable",
+            actor=os.environ.get("FLEET_SESSION_NAME") or "cli",
+            reason=str(getattr(args, "reason", "") or ""),
+        )
+        _print_json(res)
+        return 0
+    if sub == "expect":
+        if not args.target or args.value is None:
+            sys.exit("Usage: fleet accounts expect <slot> <email|clear>")
+        res = set_account_expected_email(
+            args.target,
+            args.value,
+            actor=os.environ.get("FLEET_SESSION_NAME") or "cli",
+            reason=str(getattr(args, "reason", "") or ""),
+        )
+        if args.json:
+            _print_json(res)
+        elif res.get("expected_email_set"):
+            print(f"Set expected account for {res['id']}: {res['expected_email_masked']}")
+        else:
+            print(f"Cleared expected account for {res['id']}")
+        return 0
+    sys.exit(f"Unknown accounts subcommand: {sub}")
+
+
+def _enforce_human_owner_tty(*, i_am_owner: bool, command_label: str) -> bool:
+    """Strictly verify `--i-am-owner` comes from the owner's own interactive terminal (never an agent shell)."""
+    if not i_am_owner:
+        return False
+    is_agent, reason = is_agent_caller()
+    if is_agent:
+        sys.stderr.write(
+            f"Refusing `{command_label} --i-am-owner`: blocked because caller is an AI agent ({reason}). "
+            "The owner must run this command directly in their own terminal.\n"
+        )
+        raise SystemExit(2)
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        sys.stderr.write(
+            f"Refusing `{command_label} --i-am-owner`: requires an interactive human terminal (TTY). "
+            "Non-interactive / piped shells are rejected.\n"
+        )
+        raise SystemExit(2)
+    return True
+
+
+def cmd_spawn(args: argparse.Namespace) -> int:
+    if getattr(args, "no_auto_relaunch", False):
+        is_agent, reason = is_agent_caller()
+        if is_agent:
+            sys.stderr.write(
+                f"Refused `fleet spawn --no-auto-relaunch`: setting no_auto_relaunch is the owner's job ({reason}).\n"
+            )
+            return 2
+    confirm_remote = _enforce_human_owner_tty(
+        i_am_owner=bool(getattr(args, "i_am_owner", False)),
+        command_label="fleet spawn",
+    )
+    prompt = args.prompt
+    if args.prompt_file:
+        prompt = Path(args.prompt_file).read_text(encoding="utf-8")
+    token = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+    res = spawn_via_daemon_or_local(
+        name=args.name,
+        cli=args.cli or account_cli(args.account) or "claude",
+        account=args.account,
+        cwd=args.cwd or ("" if args.migrate_from else os.getcwd()),
+        role=args.role,
+        prompt=prompt,
+        model=args.model,
+        effort=args.effort,
+        remote_control=not args.no_remote_control,
+        new_window=args.new_window,
+        dry_run=args.dry_run,
+        resume_id=args.resume,
+        migrate_from=args.migrate_from,
+        confirm_remote_restart=confirm_remote,
+        extra_env=args.env,
+        needs_tags=args.tag or None,
+        owner_token=token,
+        headless=args.headless,
+        raw_prompt=bool(getattr(args, "raw_prompt", False)),
+        node=getattr(args, "node", None),
+        no_auto_relaunch=(True if getattr(args, "no_auto_relaunch", False) else None),
+    )
+    _print_json(res)
+    return 0
+
+
+def cmd_migrate(args: argparse.Namespace) -> int:
+    """Human-only interactive terminal path to migrate a live session (works even if Fleet Deck is unreachable)."""
+    is_agent, reason = is_agent_caller()
+    if is_agent:
+        sys.stderr.write(
+            f"Refusing `fleet migrate`: blocked because caller is an AI agent ({reason}). "
+            "Use `fleet_propose_spawn` or have the owner run `fleet migrate ... --i-am-owner` in their own terminal.\n"
+        )
+        return 2
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        sys.stderr.write(
+            "Refusing `fleet migrate`: requires an interactive human terminal (TTY). "
+            "Run directly in iTerm2 / Terminal.\n"
+        )
+        return 2
+    confirm_remote = _enforce_human_owner_tty(
+        i_am_owner=bool(args.i_am_owner),
+        command_label="fleet migrate",
+    )
+
+    sess = find_exact_session(args.name) or find_session(args.name)
+    if not sess:
+        sys.stderr.write(f"error: live session '{args.name}' not found.\n")
+        return 1
+
+    target_name = str(sess["name"])
+    # `--account codex-2` implies its CLI; switching CLI without `--account` uses that CLI's default account.
+    target_cli = args.cli or account_cli(args.account) or str(sess.get("cli") or "claude")
+    target_account = args.account or (str(sess.get("account") or "") if target_cli == sess.get("cli") else "")
+    target_cwd = args.cwd or str(sess.get("cwd") or os.getcwd())
+    target_role = args.role or str(sess.get("role") or "worker")
+    target_model = args.model if args.model is not None else (str(sess.get("model") or "") or None)
+    target_effort = args.effort if args.effort is not None else (str(sess.get("effort") or "") or None)
+    resume_id = str(sess.get("session_id") or "") if target_cli == sess.get("cli") else None
+    prompt = args.prompt
+    if args.prompt_file:
+        prompt = Path(args.prompt_file).read_text(encoding="utf-8")
+
+    token = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+    try:
+        # Delegate through fleetd when running (so headless seats go through seatd with fleetd's peer identity);
+        # falls back locally if fleetd is down (iTerm2 tabs still work; headless refuses cleanly if seatd rejects).
+        res = spawn_via_daemon_or_local(
+            name=target_name,
+            cli=target_cli,
+            account=target_account or None,
+            cwd=target_cwd,
+            role=target_role,
+            prompt=prompt,
+            model=target_model,
+            effort=target_effort,
+            remote_control=not args.no_remote_control,
+            new_window=bool(args.new_window),
+            dry_run=bool(args.dry_run),
+            resume_id=resume_id or None,
+            migrate_from=target_name,
+            confirm_remote_restart=confirm_remote,
+            owner_token=token,
+            headless=bool(args.headless),
+        )
+    except Exception as e:
+        sys.stderr.write(f"error: {e}\n")
+        return 1
+    _print_json(res)
+    return 0 if res.get("ok") else 1
+
+
+def cmd_tag(args: argparse.Namespace) -> int:
+    sess = find_exact_session(args.name) or find_session(args.name)
+    cur_tags = list((sess or {}).get("needs_tags") or [])
+    if not args.add and not args.remove:
+        if args.json:
+            _print_json({"name": (sess or {}).get("name") or args.name, "needs_tags": cur_tags})
+        else:
+            print(", ".join(cur_tags) if cur_tags else "(no tags)")
+        return 0
+    lower_remove = {t.strip().lower() for t in (args.remove or []) if t.strip()}
+    next_tags = [t for t in cur_tags if t.strip().lower() not in lower_remove]
+    seen = {t.strip().lower() for t in next_tags}
+    for t in args.add or []:
+        ct = t.strip()
+        if ct and ct.lower() not in seen:
+            seen.add(ct.lower())
+            next_tags.append(ct)
+    res = set_session_tags_via_daemon_or_local(
+        args.name,
+        next_tags,
+        migrate_if_needed=bool(args.migrate),
+    )
+    _print_json(res)
+    return 0
+
+
+def cmd_propose(args: argparse.Namespace) -> int:
+    if args.spec_file:
+        spec = json.loads(Path(args.spec_file).read_text(encoding="utf-8"))
+        reason = spec.get("reason") or args.reason or ""
+        items = spec.get("proposals") or spec.get("items") or []
+    else:
+        prompt = args.prompt or ""
+        if args.prompt_file:
+            prompt = Path(args.prompt_file).read_text(encoding="utf-8")
+        if not args.name or (not prompt and not args.migrate_from and not args.resume):
+            sys.exit("fleet propose needs --name and --prompt (or --migrate-from / --resume / --spec-file)")
+        reason = args.reason or ""
+        items = [
+            {
+                "name": args.name,
+                "cli": args.cli,
+                "account": args.account or "",
+                "role": args.role,
+                "cwd": args.cwd or "",
+                "model": args.model or "",
+                "effort": args.effort or "",
+                "prompt": prompt,
+                "resume_id": args.resume or "",
+                "migrate_from": args.migrate_from or "",
+                "env": args.env or [],
+            }
+        ]
+    sender = os.environ.get("FLEET_SESSION_NAME") or f"cli-pid-{os.getppid()}"
+    prop = propose_spawn(requested_by=sender, reason=reason, items=items)
+    _print_json(prop)
+    return 0
+
+
+def cmd_proposals(args: argparse.Namespace) -> int:
+    props = list_proposals(status=None if args.all else "pending")
+    if args.json:
+        _print_json(props)
+        return 0
+    if not props:
+        print("No pending spawn proposals.")
+        return 0
+    for p in props:
+        print(f"{p['id']} [{p['status']}] by {p['requested_by']} — {p['reason']}")
+        for it in p["items"]:
+            print(f"   #{it['index']} {it['name']} ({it['cli']}, {it['role']}) cwd={it['cwd']}")
+    return 0
+
+
+def cmd_approve(args: argparse.Namespace) -> int:
+    token = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+    overrides = {}
+    if args.account or args.cli or args.model:
+        # Apply override across all items in the proposal when specified via CLI shorthand
+        props = [p for p in list_proposals(status="pending") if p["id"] == args.proposal_id]
+        if props:
+            for it in props[0]["items"]:
+                ov = {}
+                if args.account:
+                    ov["account"] = args.account
+                if args.cli:
+                    ov["cli"] = args.cli
+                if args.model:
+                    ov["model"] = args.model
+                overrides[str(it["index"])] = ov
+    res = approve_proposal(args.proposal_id, owner_token=token, overrides=overrides)
+    _print_json(res)
+    return 0
+
+
+def cmd_reject(args: argparse.Namespace) -> int:
+    token = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+    res = reject_proposal(args.proposal_id, reason=args.reason or "", owner_token=token)
+    _print_json(res)
+    return 0
+
+
+def cmd_brief(args: argparse.Namespace) -> int:
+    subcmd = args.brief_cmd
+    if subcmd == "post":
+        summary = args.summary or ""
+        if args.summary_file:
+            summary = Path(args.summary_file).read_text(encoding="utf-8")
+        if not summary.strip():
+            sys.exit("fleet brief post requires --summary or --summary-file")
+        sender = args.session or os.environ.get("FLEET_SESSION_NAME") or "cli"
+        b = post_brief_via_daemon_or_local(
+            session=sender,
+            title=args.title,
+            summary=summary,
+            project=args.project,
+            options=args.option or [],
+            refs=args.ref or [],
+            kind=args.kind,
+            replace_previous=not args.keep_previous,
+        )
+        _print_json(b)
+        return 0
+    if subcmd == "list":
+        items = list_briefs(status=None if args.all else "open", kind=args.kind)
+        if args.json:
+            _print_json(items)
+            return 0
+        if not items:
+            print("No open session briefs.")
+            return 0
+        for b in items:
+            k = b.get("kind") or "question"
+            print(f"{b['id']} [{b['status']}/{k}] {b['session']} — {b['title']}")
+        return 0
+    if subcmd == "resolve":
+        res = resolve_brief_via_daemon_or_local(args.brief_id, resolution_note=args.note or "", deliver=False)
+        _print_json(res)
+        return 0
+    sys.exit(f"Unknown brief subcommand: {subcmd}")
+
+
+def cmd_project_pause(args: argparse.Namespace) -> int:
+    if args.list or not args.slug:
+        pauses = load_project_pauses()
+        if args.json:
+            _print_json(pauses)
+            return 0
+        if not pauses:
+            print("No paused projects.")
+            return 0
+        for slug, rec in sorted(pauses.items()):
+            if rec.get("paused"):
+                by = f" by {rec['paused_by']}" if rec.get("paused_by") else ""
+                why = f" — {rec['paused_reason']}" if rec.get("paused_reason") else ""
+                print(f"{slug}: paused{by}{why}")
+        return 0
+    by = args.by or os.environ.get("FLEET_SESSION_NAME") or "cli"
+    res = set_project_pause_via_daemon_or_local(
+        args.slug,
+        not args.resume,
+        reason=args.reason or "",
+        by=by,
+    )
+    _print_json(res)
+    return 0
+
+
+def cmd_send(args: argparse.Namespace) -> int:
+    msg = args.message
+    if args.message_file:
+        msg = Path(args.message_file).read_text(encoding="utf-8")
+    sender = args.sender or os.environ.get("FLEET_SESSION_NAME") or DEFAULT_OWNER_NAME
+    res = send_message_via_daemon_or_local(args.to, msg, sender=sender, interrupt=args.interrupt)
+    _print_json(res)
+    return 0
+
+
+def cmd_interrupt(args: argparse.Namespace) -> int:
+    res = interrupt_session_via_daemon_or_local(args.to)
+    _print_json(res)
+    return 0
+
+
+def cmd_peek(args: argparse.Namespace) -> int:
+    res = peek_session_via_daemon_or_local(args.name, lines=args.lines)
+    if args.json:
+        _print_json(res)
+    else:
+        for ln in res.get("lines") or []:
+            print(ln)
+    return 0
+
+
+def cmd_relaunch(args: argparse.Namespace) -> int:
+    """Delegate relaunch to running `fleetd` (so children inherit Aqua gui/501 unlocked Keychain + iTerm TCC), else run locally."""
+    only_list = [x.strip() for x in args.only.split(",") if x.strip()] if args.only else []
+    tok = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+    if not os.environ.get("FLEET_NO_DAEMON"):
+        import urllib.error
+        import urllib.request
+
+        port = int(os.environ.get("FLEET_PORT", str(DEFAULT_PORT)))
+        payload = {
+            "only": only_list or None,
+            "dry_run": bool(args.dry_run),
+            "batch_size": int(args.batch_size),
+            "batch_delay": float(args.batch_delay),
+            "include_paused": bool(args.include_paused),
+            "prefer_headless": bool(args.headless),
+        }
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/sessions/relaunch-all",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {tok}"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=180.0) as resp:
+                _print_json(json.loads(resp.read().decode("utf-8")))
+                return 0
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", errors="replace")
+            print(raw, file=sys.stderr)
+            return 1
+        except (urllib.error.URLError, OSError):
+            pass
+
+    _print_json(
+        relaunch_manifest(
+            only=set(only_list) if only_list else None,
+            dry_run=args.dry_run,
+            owner_token=tok,
+            batch_size=args.batch_size,
+            batch_delay=args.batch_delay,
+            include_paused=args.include_paused,
+            prefer_headless=args.headless,
+        )
+    )
+    return 0
+
+
+def cmd_seats(args: argparse.Namespace) -> int:
+    sub = args.subcmd or ""
+    if sub == "relaunch":
+        if not args.name:
+            sys.exit("Usage: fleet seats relaunch <name> [--wait-idle [SECS]] [--force] [--dry-run] [--json]")
+        is_agent, reason = is_agent_caller()
+        if is_agent:
+            sys.stderr.write(
+                f"Refused: relaunching a session is the owner's or Fleet's own job ({reason}).\n"
+            )
+            return 2
+        force = bool(getattr(args, "force", False))
+        if force:
+            _enforce_human_owner_tty(
+                i_am_owner=True,
+                command_label="fleet seats relaunch --force",
+            )
+        confirm_remote = _enforce_human_owner_tty(
+            i_am_owner=bool(getattr(args, "i_am_owner", False)),
+            command_label="fleet seats relaunch",
+        )
+        wait_idle_sec = max(0.0, float(getattr(args, "wait_idle", 0.0) or 0.0))
+        is_human_tty = bool(sys.stdin.isatty() and sys.stdout.isatty())
+        tok = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+        res = None
+        if not os.environ.get("FLEET_NO_DAEMON"):
+            import urllib.error
+            import urllib.parse
+            import urllib.request
+
+            port = int(os.environ.get("FLEET_PORT", str(DEFAULT_PORT)))
+            enc = urllib.parse.quote(args.name, safe="")
+            req_headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {tok}",
+            }
+            if is_human_tty:
+                req_headers["X-Fleet-Human-TTY"] = "1"
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/seats/{enc}/relaunch",
+                data=json.dumps(
+                    {
+                        "dry_run": bool(args.dry_run),
+                        "confirm_remote_restart": confirm_remote,
+                        "wait_idle": wait_idle_sec,
+                        "force": force,
+                        "confirm_force": force,
+                    }
+                ).encode("utf-8"),
+                headers=req_headers,
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=max(60.0, wait_idle_sec + 30.0)) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                raw = e.read().decode("utf-8", errors="replace")
+                print(raw, file=sys.stderr)
+                return 1
+            except (urllib.error.URLError, OSError):
+                res = None
+        if res is None:
+            try:
+                res = relaunch_seat_in_place(
+                    args.name,
+                    owner_token=tok,
+                    dry_run=bool(args.dry_run),
+                    confirm_remote_restart=confirm_remote,
+                    wait_idle_sec=wait_idle_sec,
+                    force=force,
+                )
+            except Exception as e:
+                print(str(e), file=sys.stderr)
+                return 1
+        if args.json:
+            _print_json(res)
+        else:
+            pr = res.get("params") or {}
+            verb = "Dry-run relaunch" if res.get("dry_run") else "Relaunched"
+            print(
+                f"{verb} {res.get('seat') or args.name} in place "
+                f"({pr.get('cli')}/{pr.get('account')}, role={pr.get('role')}, "
+                f"model={pr.get('model') or 'default'}, effort={pr.get('effort') or 'default'}, "
+                f"resume={pr.get('resume_id') or '-'})"
+            )
+        return 0
+    if sub == "no-auto-relaunch":
+        if not args.name:
+            sys.exit("Usage: fleet seats no-auto-relaunch <name> [on|off|default|status] [--json]")
+        mode = str(getattr(args, "mode", None) or "status").strip().lower()
+        if mode == "status":
+            try:
+                res = get_seat_no_auto_relaunch(args.name)
+            except Exception as e:
+                print(str(e), file=sys.stderr)
+                return 1
+            if args.json:
+                _print_json(res)
+            else:
+                state_lbl = "ON" if res["no_auto_relaunch"] else "OFF"
+                print(f"{res['seat']}: no_auto_relaunch={state_lbl} ({res['source']})")
+            return 0
+        if mode not in ("on", "off", "default"):
+            sys.exit("Usage: fleet seats no-auto-relaunch <name> [on|off|default|status] [--json]")
+        is_agent, reason = is_agent_caller()
+        if is_agent:
+            sys.stderr.write(
+                f"Refused `fleet seats no-auto-relaunch {args.name} {mode}`: changing no_auto_relaunch is the owner's job ({reason}).\n"
+            )
+            return 2
+        enabled: bool | None = True if mode == "on" else (False if mode == "off" else None)
+        tok = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+        res = None
+        if not os.environ.get("FLEET_NO_DAEMON"):
+            import urllib.error
+            import urllib.parse
+            import urllib.request
+
+            port = int(os.environ.get("FLEET_PORT", str(DEFAULT_PORT)))
+            enc = urllib.parse.quote(args.name, safe="")
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/seats/{enc}/no-auto-relaunch",
+                data=json.dumps({"enabled": enabled}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {tok}"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=15.0) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                raw = e.read().decode("utf-8", errors="replace")
+                print(raw, file=sys.stderr)
+                return 1
+            except (urllib.error.URLError, OSError):
+                res = None
+        if res is None:
+            try:
+                res = set_seat_no_auto_relaunch(args.name, enabled)
+            except Exception as e:
+                print(str(e), file=sys.stderr)
+                return 1
+        if args.json:
+            _print_json(res)
+        else:
+            state_lbl = "ON" if res["no_auto_relaunch"] else "OFF"
+            print(f"{res['seat']}: no_auto_relaunch={state_lbl} ({res['source']})")
+        return 0
+    sys.exit(f"Unknown seats subcommand: {sub}")
+
+
+def cmd_trip(args: argparse.Namespace) -> int:
+    sub = args.subcmd or "status"
+    if sub == "on":
+        _print_json(
+            trip_on(
+                port=args.port,
+                start_rc=not bool(getattr(args, "no_rc", False)),
+                disable_usage_probes=bool(getattr(args, "no_probes", False)),
+            )
+        )
+        return 0
+    if sub == "off":
+        _print_json(trip_off())
+        return 0
+    if sub == "status":
+        _print_json(trip_status(port=args.port))
+        return 0
+    sys.exit(f"Unknown trip subcommand: {sub}")
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    res = None
+    if not os.environ.get("FLEET_NO_DAEMON"):
+        import urllib.request
+
+        try:
+            tok = get_or_create_auth_token()
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{int(args.port)}/api/doctor",
+                headers={"Authorization": f"Bearer {tok}"},
+                method="GET",
+            )
+            with urllib.request.urlopen(req, timeout=20.0) as resp:
+                if resp.status == 200:
+                    res = json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            res = None
+    if not isinstance(res, dict):
+        res = run_doctor(port=args.port)
+    if args.json:
+        _print_json(res)
+        return 0 if res["all_ok"] else 1
+    for c in res["checks"]:
+        mark = "OK " if c["ok"] else ("FAIL" if c.get("severity") == "fail" else "WARN")
+        print(f"  [{mark:4}] {c['name']:24} {c['detail']}")
+    return 0 if res["all_ok"] else 1
+
+
+def cmd_https(args: argparse.Namespace) -> int:
+    sub = args.action or "status"
+    if sub == "setup":
+        res = setup_tailscale_https(fleet_port=args.port)
+        _print_json(res)
+        return 0 if res.get("ok") else 1
+    if sub == "off":
+        res = disable_tailscale_https()
+        _print_json(res)
+        return 0 if res.get("ok") else 1
+    res = tailscale_https_status(fleet_port=args.port)
+    _print_json(res)
+    return 0
+
+
+def _tap_request(args: argparse.Namespace) -> int:
+    import http.client
+    from fleetd.browser_tap import TAP_PORT
+
+    if not args.value or not args.why:
+        raise ValueError('usage: fleet browser tap-request <pageId|url-substring> "<why>"')
+    token = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+    payload = {"selector": args.value, "why": args.why, "who": os.environ.get("FLEET_SESSION_NAME") or "cli"}
+    conn = http.client.HTTPConnection("127.0.0.1", TAP_PORT, timeout=20)
+    try:
+        conn.request("POST", "/api/agent-browser/tap/request", json.dumps(payload),
+                     {"Content-Type": "application/json", "Authorization": f"Bearer {token}"})
+        response = conn.getresponse()
+        result = json.loads(response.read())
+    except (OSError, http.client.HTTPException, ValueError):
+        raise RuntimeError("No response from One Tap. Check the local tap service.") from None
+    finally:
+        conn.close()
+    if response.status != 200 or not result.get("ok"):
+        raise RuntimeError(result.get("error") or "Could not request a tap.")
+    if args.json:
+        _print_json(result)
+    else:
+        print(result.get("url") or "One Tap request ready — open Fleet Deck → One Tap")
+    return 0
+
+
+def cmd_browser(args: argparse.Namespace) -> int:
+    sub = args.action or "status"
+    try:
+        if sub == "tap-request":
+            return _tap_request(args)
+        if args.why:
+            raise ValueError("Unexpected extra browser argument.")
+        if sub in CLI_BROWSER_ACTION_HOOKS:
+            return int(CLI_BROWSER_ACTION_HOOKS[sub](args))
+        if sub == "start":
+            _print_json(start_agent_browser())
+            return 0
+        if sub == "stop":
+            _print_json(stop_agent_browser())
+            return 0
+        if sub == "restart":
+            _print_json(restart_agent_browser())
+            return 0
+        if sub == "show":
+            reason = (getattr(args, "for_owner", "") or "").strip()
+            if not reason:
+                sys.stderr.write(
+                    'error: `fleet browser show` requires `--for-owner "<reason>"` '
+                    "so the owner knows why the window appeared on screen.\n"
+                )
+                return 2
+            _print_json(show_agent_browser(for_owner=reason))
+            return 0
+        if sub == "hide":
+            _print_json(hide_agent_browser())
+            return 0
+        if sub == "register":
+            _print_json(register_agent_browser_mcp_all())
+            return 0
+        if sub == "autohide":
+            val = (getattr(args, "value", "") or "").strip().lower()
+            if val in ("on", "off"):
+                _print_json(set_auto_hide(val == "on", reason=f"fleet browser autohide {val}"))
+                return 0
+            if val:
+                sys.stderr.write("error: use `fleet browser autohide on` or `fleet browser autohide off`\n")
+                return 2
+            from fleetd.agent_browser import auto_hide_enabled
+
+            _print_json({"auto_hide": auto_hide_enabled()})
+            return 0
+    except (RuntimeError, PermissionError, ValueError, FileNotFoundError) as e:
+        sys.stderr.write(f"error: {e}\n")
+        return 2
+    if sub == "log":
+        entries = read_agent_browser_audit(limit=args.limit)
+        if args.json:
+            _print_json(entries)
+            return 0
+        if not entries:
+            print("No agent-browser activity logged yet.")
+            return 0
+        for e in entries:
+            print(
+                f"  {e.get('iso','')}  {e.get('session','?'):24} {e.get('tool',''):18} "
+                f"{e.get('site','')}  {e.get('detail','')}"
+            )
+        return 0
+    _print_json(agent_browser_status(log_limit=args.limit))
+    return 0
+
+
+def cmd_qr(args: argparse.Namespace) -> int:
+    info = pair_info(port=args.port)
+    print(f"Fleet Deck Local Pair Page: {info['local_pair_page']}")
+    print(f"iPhone Direct URL:          {info['url']}")
+    if not info["tailscale_ip"]:
+        print("WARNING: Tailscale IP not found yet; open Tailscale on your Mac first.")
+    print()
+    print(info["terminal_qr"])
+    return 0
+
+
+def cmd_bugs(args: argparse.Namespace) -> int:
+    import urllib.error
+    import urllib.request
+    from fleetd.bug_watcher import (
+        get_bug_reports_payload,
+        load_bug_watcher_config,
+        save_bug_watcher_config,
+    )
+
+    base = f"http://127.0.0.1:{DEFAULT_PORT}"
+    subcmd = args.subcmd
+
+    def _req(method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        headers = {"Content-Type": "application/json"} if data is not None else {}
+        r = urllib.request.Request(f"{base}{path}", data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(r, timeout=45) as resp:
+                return int(resp.status), json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", "replace")
+            try:
+                return int(e.code), json.loads(raw)
+            except ValueError:
+                return int(e.code), {"error": raw or f"HTTP {e.code}"}
+
+    if subcmd in ("status", "list"):
+        try:
+            _, body = _req("GET", "/api/bugs")
+        except Exception:
+            body = get_bug_reports_payload()
+        if args.json:
+            print(json.dumps(body, indent=2))
+            return 0
+        print(f"Bug Watcher: {body.get('open_count', 0)} open / {body.get('total_count', 0)} total (poll every {int(body.get('poll_interval_sec') or 180)}s)")
+        for aid, a in sorted((body.get("apps") or {}).items()):
+            en = "ENABLED" if a.get("enabled") else "disabled"
+            err = f" err={a.get('last_error')}" if a.get("last_error") else ""
+            print(f"  {aid:14s} [{en}] adapter={a.get('adapter')} director={a.get('director')} open={a.get('open_count', 0)}{err}")
+        for r in (body.get("reports") or [])[:20]:
+            prev = (r.get("text_preview") or "").replace("\n", " ")[:90]
+            print(f"  - [{r.get('app')}:{r.get('id')}] {r.get('state'):13s} | {prev}")
+        return 0
+
+    if subcmd == "poll":
+        st, body = _req("POST", "/api/bugs/poll", {"app": args.app or None, "immediate": bool(args.immediate)})
+        print(json.dumps(body, indent=2))
+        return 0 if st < 400 else 1
+
+    if subcmd == "triage":
+        if not args.app or not args.report_id or not args.status:
+            print("Usage: fleet bugs triage <app> <id> --status <bug_fixing|fixed|feature_brief|dismissed|closed> [--note ...] [--brief-id ...]", file=sys.stderr)
+            return 2
+        st, body = _req(
+            "POST",
+            "/api/bugs/triage",
+            {
+                "app": args.app,
+                "id": args.report_id,
+                "status": args.status,
+                "note": args.note or "",
+                "brief_id": args.brief_id or None,
+            },
+        )
+        if st >= 400:
+            print(f"Error: {body.get('error') or body}", file=sys.stderr)
+            return 1
+        print(f"Triaged {args.app}:{args.report_id} -> {args.status} (cos_notified={body.get('cos_notified')})")
+        return 0
+
+    if subcmd == "baseline":
+        from fleetd.bug_watcher import baseline_app_reports
+
+        if not args.app:
+            print("Usage: fleet bugs baseline <app>", file=sys.stderr)
+            return 2
+        res = baseline_app_reports(args.app)
+        print(json.dumps(res, indent=2))
+        return 0
+
+    if subcmd in ("enable", "disable"):
+        if not args.app:
+            print(f"Usage: fleet bugs {subcmd} <app>", file=sys.stderr)
+            return 2
+        cfg = load_bug_watcher_config()
+        app_cfg = (cfg.get("apps") or {}).get(args.app)
+        if not isinstance(app_cfg, dict):
+            print(f"Unknown app: {args.app}", file=sys.stderr)
+            return 2
+        app_cfg["enabled"] = (subcmd == "enable")
+        if args.vault_key:
+            app_cfg["vault_key"] = args.vault_key
+        if args.adapter:
+            app_cfg["adapter"] = args.adapter
+        save_bug_watcher_config(cfg)
+        print(f"Bug watcher for {args.app}: enabled={app_cfg['enabled']} adapter={app_cfg.get('adapter')} vault_key={app_cfg.get('vault_key') or '(none)'}")
+        return 0
+
+    return 2
+
+
+def cmd_codex_rc(args: argparse.Namespace) -> int:
+    sub = args.subcmd or "status"
+    if sub == "status":
+        _print_json(codex_remote_control_status())
+        return 0
+    if sub == "terminal":
+        _print_json(switch_codex_rc_to_terminal())
+        return 0
+    if sub == "pair":
+        _print_json(pair_codex_terminal())
+        return 0
+    sys.exit(f"Unknown codex-rc subcommand: {sub}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="fleet", description="Fleet multi-CLI orchestrator & Fleet Deck")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("list", aliases=["status"], help="List live sessions and pending proposals")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_list)
+
+    p = sub.add_parser("usage", help="Show live usage & reset timers across Claude, Codex, and Antigravity")
+    p.add_argument("--refresh", action="store_true")
+    p.add_argument("--probe", action="store_true", help="Actively run headless `/usage` PTY probes across enabled Claude accounts")
+    p.add_argument("--account", help="Only probe this Claude account ID when combined with --probe")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_usage)
+
+    p = sub.add_parser("accounts", help="Manage accounts & profiles (init, status, login, enable, disable, expect, browser)")
+    p.add_argument("subcmd", nargs="?", default="status")
+    p.add_argument("target", nargs="?")
+    p.add_argument("value", nargs="?")
+    p.add_argument("--reason", default="", help="Optional audit reason for enable/disable/browser")
+    p.add_argument("--no-restart", action="store_true", help="Do not auto-restart needs:chrome-ext sessions when changing browser account")
+    p.add_argument("--force-restart", action="store_true", help="Restart needs:chrome-ext sessions even if browser account is unchanged")
+    p.add_argument("--no-shell", action="store_true")
+    p.add_argument("--no-mcp", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_accounts)
+
+    p = sub.add_parser("tag", help="View or edit a session's needs_tags (e.g. needs:chrome-ext)")
+    p.add_argument("name")
+    p.add_argument("--add", action="append", default=[], help="Tag to add (repeatable)")
+    p.add_argument("--remove", action="append", default=[], help="Tag to remove (repeatable)")
+    p.add_argument("--migrate", action="store_true", help="If adding needs:chrome-ext off the browser account, migrate onto it")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_tag)
+
+    p = sub.add_parser("spawn", help="Spawn a new Fleet-wrapped session tab (with headless fallback)")
+    p.add_argument("name")
+    p.add_argument("--cli", choices=["claude", "codex", "agy"], help="Defaults to --account's CLI, else claude")
+    p.add_argument("--account")
+    p.add_argument("--role", choices=["worker", "director"], default="worker")
+    p.add_argument("--cwd")
+    p.add_argument("--prompt")
+    p.add_argument("--prompt-file")
+    p.add_argument("--raw-prompt", action="store_true", help="Pass --prompt / --prompt-file verbatim with no standing Fleet rules appended (for filmed/test sessions)")
+    p.add_argument("--model")
+    p.add_argument("--effort")
+    p.add_argument("--no-remote-control", action="store_true")
+    p.add_argument("--new-window", action="store_true")
+    p.add_argument("--headless", action="store_true")
+    p.add_argument("--node", help="Target machine node ID (e.g. studio or macbook)")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--resume", help="Existing session ID to resume")
+    p.add_argument("--migrate-from", help="Live session name/PID to gracefully stop and resume in this tab")
+    p.add_argument("--tag", action="append", default=[], help="Capability tag (e.g. needs:chrome-ext)")
+    p.add_argument("--env", action="append", default=[])
+    p.add_argument(
+        "--no-auto-relaunch",
+        action="store_true",
+        help="Opt this seat out of automatic ghost/orphan relaunch (report-only; default ON for chief-of-staff)",
+    )
+    add_owner_cli_flag(
+        p,
+        "--i-am-owner",
+        alias_prefix="i-am",
+        dest="i_am_owner",
+        action="store_true",
+        help="Human-only interactive TTY confirmation for Remote Control / chief-of-staff restarts",
+    )
+    p.set_defaults(func=cmd_spawn)
+
+    mp = sub.add_parser("migrate", help="Human-only interactive terminal command to migrate a live session across accounts/models/CLIs")
+    mp.add_argument("name", help="Live session name to migrate (e.g. chief-of-staff)")
+    mp.add_argument("--account", help="Target account (e.g. claude-4)")
+    mp.add_argument("--cli", choices=["claude", "codex", "agy"], help="Optional target CLI (defaults to session's current CLI)")
+    mp.add_argument("--model", help="Optional target model (e.g. claude-opus-5-5)")
+    mp.add_argument("--effort", help="Optional target effort (e.g. low|medium|high)")
+    mp.add_argument("--cwd", help="Optional working directory override")
+    mp.add_argument("--role", choices=["worker", "director"], help="Optional role override")
+    mp.add_argument("--prompt", help="Optional resume/handoff prompt")
+    mp.add_argument("--prompt-file", help="Read optional resume/handoff prompt from file")
+    mp.add_argument("--no-remote-control", action="store_true")
+    mp.add_argument("--new-window", action="store_true")
+    mp.add_argument("--headless", action="store_true")
+    mp.add_argument("--dry-run", action="store_true")
+    add_owner_cli_flag(
+        mp,
+        "--i-am-owner",
+        alias_prefix="i-am",
+        dest="i_am_owner",
+        action="store_true",
+        help="Required interactive human TTY confirmation when migrating chief-of-staff or active Remote Control sessions",
+    )
+    mp.set_defaults(func=cmd_migrate)
+
+    bp = sub.add_parser("brief", help="Post, list, or resolve 'Awaiting Me' session briefs in Fleet Deck")
+    bsub = bp.add_subparsers(dest="brief_cmd", required=True)
+
+    bp_post = bsub.add_parser("post", help="Post or update a brief awaiting the owner")
+    bp_post.add_argument("--title", required=True)
+    bp_post.add_argument("--summary", default="")
+    bp_post.add_argument("--summary-file")
+    bp_post.add_argument("--project")
+    bp_post.add_argument("--session")
+    bp_post.add_argument("--option", action="append", default=[])
+    bp_post.add_argument("--ref", action="append", default=[], help="Opaque reference string (repeatable, up to 16)")
+    bp_post.add_argument("--kind", choices=["question", "blocker", "info"], default="question")
+    bp_post.add_argument("--keep-previous", action="store_true")
+    bp_post.set_defaults(func=cmd_brief)
+
+    bp_list = bsub.add_parser("list", help="List session briefs")
+    bp_list.add_argument("--all", action="store_true")
+    bp_list.add_argument("--kind", choices=["question", "blocker", "info"])
+    bp_list.add_argument("--json", action="store_true")
+    bp_list.set_defaults(func=cmd_brief)
+
+    bp_res = bsub.add_parser("resolve", help="Mark a brief resolved")
+    bp_res.add_argument("brief_id")
+    bp_res.add_argument("--note", default="")
+    bp_res.set_defaults(func=cmd_brief)
+
+    pp = sub.add_parser("project-pause", help="Pause or resume a project (skips watchdog nudges and marks paused in Sessions Provider)")
+    pp.add_argument("slug", nargs="?", help="Project slug or workspace folder (e.g. my-app)")
+    pp.add_argument("--resume", action="store_true", help="Clear project pause instead of setting it")
+    pp.add_argument("--reason", default="", help="Optional reason (e.g. 'paused by owner')")
+    pp.add_argument("--by", default="", help="Who set the pause (defaults to FLEET_SESSION_NAME)")
+    pp.add_argument("--list", action="store_true", help="List currently paused projects")
+    pp.add_argument("--json", action="store_true")
+    pp.set_defaults(func=cmd_project_pause)
+
+    p = sub.add_parser("propose", help="Queue a spawn proposal for the owner to approve")
+    p.add_argument("--spec-file")
+    p.add_argument("--name")
+    p.add_argument("--cli", choices=["claude", "codex", "agy"], default="claude")
+    p.add_argument("--account")
+    p.add_argument("--role", choices=["worker", "director"], default="worker")
+    p.add_argument("--cwd")
+    p.add_argument("--prompt")
+    p.add_argument("--prompt-file")
+    p.add_argument("--model")
+    p.add_argument("--effort")
+    p.add_argument("--resume")
+    p.add_argument("--migrate-from")
+    p.add_argument("--env", action="append", default=[])
+    p.add_argument("--reason", default="")
+    p.set_defaults(func=cmd_propose)
+
+    p = sub.add_parser("proposals", help="List spawn proposals")
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_proposals)
+
+    p = sub.add_parser("approve", help="Human-only: approve a pending spawn proposal")
+    p.add_argument("proposal_id")
+    p.add_argument("--account")
+    p.add_argument("--cli")
+    p.add_argument("--model")
+    p.set_defaults(func=cmd_approve)
+
+    p = sub.add_parser("reject", help="Human-only: reject a pending spawn proposal")
+    p.add_argument("proposal_id")
+    p.add_argument("--reason", default="")
+    p.set_defaults(func=cmd_reject)
+
+    p = sub.add_parser("send", help="Send a message to any live session")
+    p.add_argument("to")
+    p.add_argument("message", nargs="?", default="")
+    p.add_argument("--message-file")
+    p.add_argument("--sender")
+    p.add_argument("--interrupt", action="store_true")
+    p.set_defaults(func=cmd_send)
+
+    p = sub.add_parser("interrupt", help="Abort active turn of a live session without killing it")
+    p.add_argument("to")
+    p.set_defaults(func=cmd_interrupt)
+
+    p = sub.add_parser("peek", help="Read recent output of a session")
+    p.add_argument("name")
+    p.add_argument("--lines", type=int, default=60)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_peek)
+
+    p = sub.add_parser("focus", help="Focus an iTerm2 tab by session name")
+    p.add_argument("name")
+    p.set_defaults(func=lambda a: 0 if focus_tab(a.name) else 1)
+
+    p = sub.add_parser("relaunch", help="Human-only: relaunch saved manifest sessions in paced batches (routes via fleetd GUI session)")
+    p.add_argument("--only")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--batch-size", type=int, default=4)
+    p.add_argument("--batch-delay", type=float, default=3.0)
+    p.add_argument("--include-paused", action="store_true")
+    p.add_argument("--headless", action="store_true")
+    p.set_defaults(func=cmd_relaunch)
+
+    p = sub.add_parser("seats", help="Manage live seats (relaunch, no-auto-relaunch)")
+    p.add_argument("subcmd", choices=["relaunch", "no-auto-relaunch"])
+    p.add_argument("name", help="Seat name")
+    p.add_argument("mode", nargs="?", default=None, help="For no-auto-relaunch: on | off | default | status")
+    p.add_argument(
+        "--wait-idle",
+        nargs="?",
+        const=60.0,
+        default=0.0,
+        type=float,
+        metavar="SECS",
+        help="Wait up to SECS (default 60) for seat to become idle with empty input and helper-only tree",
+    )
+    p.add_argument(
+        "--force",
+        action="store_true",
+        help="Override idle/empty-input/helper check (interactive human TTY only)",
+    )
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--json", action="store_true")
+    add_owner_cli_flag(
+        p,
+        "--i-am-owner",
+        alias_prefix="i-am",
+        dest="i_am_owner",
+        action="store_true",
+        help="Human-only interactive TTY confirmation for Remote Control / chief-of-staff restarts",
+    )
+    p.set_defaults(func=cmd_seats)
+
+    p = sub.add_parser("serve", help="Run Fleet Deck HTTP server in the foreground (or isolated --demo fixture)")
+    p.add_argument("--port", type=int, default=None)
+    p.add_argument("--demo", metavar="FIXTURE", default=None, help="Run isolated loopback demo mode from fixture JSON (default port 7499)")
+    p.add_argument("--clock-time", type=float, default=None, help="Initial demo clock time in seconds")
+    p.add_argument("--clock-paused", action="store_true", default=False, help="Start demo clock paused")
+    p.add_argument("--clock-speed", type=float, default=None, help="Demo clock speed multiplier")
+    p.add_argument("--overlay", default=None, metavar="JSON", help="Optional JSON overlay file for demo fixture placeholders")
+    p.add_argument("--var", dest="vars", action="append", default=[], metavar="KEY=VALUE", help="Override one demo overlay variable (repeatable)")
+    p.add_argument("--no-auto-reply", action="store_true", help="Disable delayed simulated assistant replies in demo mode")
+
+    def _cmd_serve(a: argparse.Namespace) -> int:
+        if a.demo:
+            from fleetd.demo_server import run_demo_server
+            from fleetd.demo_store import DEFAULT_DEMO_PORT
+
+            run_demo_server(
+                a.demo,
+                host="127.0.0.1",
+                port=a.port if a.port is not None else DEFAULT_DEMO_PORT,
+                clock_t=a.clock_time,
+                clock_paused=True if a.clock_paused else None,
+                clock_speed=a.clock_speed,
+                auto_reply=not a.no_auto_reply,
+                overlay=a.overlay,
+                var_items=a.vars or None,
+            )
+            return 0
+        if a.overlay or a.vars or a.clock_time is not None or a.clock_paused or a.clock_speed is not None or a.no_auto_reply:
+            sys.stderr.write("error: --overlay, --var, and demo clock flags require --demo <fixture>\n")
+            return 2
+        run_server(port=a.port if a.port is not None else DEFAULT_PORT)
+        return 0
+
+    p.set_defaults(func=_cmd_serve)
+
+    p = sub.add_parser("trip", help="Manage trip-mode launchd supervisor (on|off|status)")
+    p.add_argument("subcmd", nargs="?", default="status")
+    p.add_argument("--port", type=int, default=DEFAULT_PORT)
+    p.add_argument("--no-rc", action="store_true", help="Do not start Antigravity/Codex remote-control daemons")
+    p.add_argument(
+        "--no-probes",
+        action="store_true",
+        help="Start fleetd with FLEET_DISABLE_USAGE_PROBES=1 so background polling skips all CLI usage/auth probes",
+    )
+    p.set_defaults(func=cmd_trip)
+
+    p = sub.add_parser("doctor", help="Check pre-trip readiness across all CLIs, accounts, Tailscale, and sleep")
+    p.add_argument("--port", type=int, default=DEFAULT_PORT)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_doctor)
+
+    p = sub.add_parser("https", help="Manage Tailscale Serve HTTPS endpoint for Fleet Deck")
+    p.add_argument("action", nargs="?", choices=["status", "setup", "off"], default="status")
+    p.add_argument("--port", type=int, default=DEFAULT_PORT)
+    p.set_defaults(func=cmd_https)
+
+    load_extensions()
+    p = sub.add_parser("browser", help="Manage persistent Agent Browser (hidden by default; show --for-owner / hide / start / stop / restart / log / autohide on|off / tap-request <tab> <why>)")
+    browser_actions = ["status", "start", "stop", "restart", "show", "hide", "log", "register", "autohide", "tap-request"] + sorted(CLI_BROWSER_ACTION_HOOKS.keys())
+    p.add_argument("action", nargs="?", choices=browser_actions, default="status")
+    p.add_argument("value", nargs="?", default="", help="autohide on/off or tap-request page ID / unique URL substring")
+    p.add_argument("why", nargs="?", default="", help="Short reason for tap-request (logged, no page text or secrets)")
+    add_owner_cli_flag(
+        p,
+        "--for-owner",
+        alias_prefix="for",
+        dest="for_owner",
+        default="",
+        help="Required reason when running 'show' so the owner sees why the window appeared",
+    )
+    p.add_argument("--limit", type=int, default=40)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_browser)
+
+    p = sub.add_parser("qr", help="Print scannable QR code & URL to pair iPhone Fleet Deck")
+    p.add_argument("--port", type=int, default=DEFAULT_PORT)
+    p.set_defaults(func=cmd_qr)
+
+    p = sub.add_parser("test-tab", help="Open a harmless self-closing iTerm2 tab to verify AppleScript/TCC")
+    p.add_argument("--daemon", action="store_true", help="Run inside live fleetd (triggers launchd Automation->iTerm2 TCC)")
+    p.add_argument("--port", type=int, default=DEFAULT_PORT)
+
+    def _cmd_test_tab(a: argparse.Namespace) -> int:
+        if a.daemon:
+            import urllib.error
+            import urllib.request
+
+            tok = get_or_create_auth_token()
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{a.port}/api/iterm/test-tab",
+                data=b"{}",
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {tok}"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=20.0) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+                    _print_json(res)
+                    return 0 if res.get("ok") else 1
+            except urllib.error.HTTPError as e:
+                print(e.read().decode("utf-8", errors="replace"), file=sys.stderr)
+                return 1
+            except Exception as e:
+                print(f"Daemon test-tab failed: {e}", file=sys.stderr)
+                return 1
+        ok, msg = test_iterm_tab()
+        print(msg)
+        return 0 if ok else 1
+
+    p.set_defaults(func=_cmd_test_tab)
+
+    p = sub.add_parser("devices", help="Manage trusted Tailscale devices (list|trust-self|revoke)")
+    p.add_argument("action", nargs="?", default="list", choices=["list", "trust-self", "revoke"])
+    p.add_argument("stable_id", nargs="?", default="")
+    p.add_argument("--label", default="")
+
+    def _cmd_devices(a: argparse.Namespace) -> int:
+        if a.action == "list":
+            _print_json(load_trusted_devices())
+            return 0
+        if a.action == "trust-self":
+            _print_json(enroll_self_device(label_override=a.label))
+            return 0
+        if a.action == "revoke":
+            if not a.stable_id:
+                print("Usage: fleet devices revoke <stable_id>", file=sys.stderr)
+                return 1
+            _print_json(revoke_device(a.stable_id))
+            return 0
+        return 1
+
+    p.set_defaults(func=_cmd_devices)
+
+    p = sub.add_parser("nodes", help="Manage multi-machine Fleet nodes (status|init|add|remove|bind-tailscale)")
+    p.add_argument("action", nargs="?", default="status", choices=["status", "init", "add", "remove", "bind-tailscale"])
+    p.add_argument("node_id", nargs="?")
+    p.add_argument("--label", default="")
+    p.add_argument("--role", default="hub", choices=["hub", "peer"])
+    p.add_argument("--url", dest="base_url", default="")
+    p.add_argument("--ip", dest="tailscale_ip", default="")
+    p.add_argument("--dns", dest="tailscale_dns", default="")
+    p.add_argument("--gpu", dest="gpu_label", default="")
+
+    def _cmd_nodes(a: argparse.Namespace) -> int:
+        from fleetd.config import get_bind_tailscale_peers, set_bind_tailscale_peers
+
+        if a.action == "status":
+            cfg = dict(load_nodes_config())
+            cfg["bind_tailscale_peers"] = get_bind_tailscale_peers()
+            _print_json(cfg)
+            return 0
+        if a.action == "bind-tailscale":
+            val = (a.node_id or "").strip().lower()
+            if not val:
+                _print_json({"bind_tailscale_peers": get_bind_tailscale_peers()})
+                return 0
+            if val in ("on", "true", "1", "enable", "yes"):
+                _print_json(set_bind_tailscale_peers(True))
+                return 0
+            if val in ("off", "false", "0", "disable", "no"):
+                _print_json(set_bind_tailscale_peers(False))
+                return 0
+            print("Usage: fleet nodes bind-tailscale [on|off]", file=sys.stderr)
+            return 1
+        if a.action == "init":
+            if not a.node_id:
+                print("Usage: fleet nodes init <node_id> [--label ...] [--role hub|peer] [--gpu ...]", file=sys.stderr)
+                return 1
+            _print_json(init_self_node(a.node_id, label=a.label, role=a.role, gpu_label=a.gpu_label))
+            return 0
+        if a.action == "add":
+            if not a.node_id or not a.base_url:
+                print("Usage: fleet nodes add <peer_id> --url http://<ts-ip>:7399 [--label ...] [--ip ...] [--dns ...] [--gpu ...]", file=sys.stderr)
+                return 1
+            _print_json(
+                upsert_peer(
+                    a.node_id,
+                    base_url=a.base_url,
+                    label=a.label,
+                    tailscale_ip=a.tailscale_ip,
+                    tailscale_dns=a.tailscale_dns,
+                    gpu_label=a.gpu_label,
+                )
+            )
+            return 0
+        if a.action == "remove":
+            if not a.node_id:
+                print("Usage: fleet nodes remove <peer_id>", file=sys.stderr)
+                return 1
+            _print_json(remove_peer(a.node_id))
+            return 0
+        return 1
+
+    p.set_defaults(func=_cmd_nodes)
+
+    p = sub.add_parser("auto-relaunch", help="Toggle opt-in auto-relaunch on fresh macOS reboot (status|on|off)")
+    p.add_argument("action", nargs="?", default="status", choices=["status", "on", "off"])
+    p.set_defaults(
+        func=lambda a: (
+            _print_json(
+                {"ok": True, "auto_relaunch_on_boot": get_auto_relaunch_on_boot()}
+                if a.action == "status"
+                else set_auto_relaunch_on_boot(a.action == "on")
+            ),
+            0,
+        )[1]
+    )
+
+    def _cmd_orphan_auto_relaunch(a: argparse.Namespace) -> int:
+        action = str(a.action or "status").strip().lower()
+        if action == "status":
+            _print_json({"ok": True, "orphan_auto_relaunch": get_orphan_auto_relaunch()})
+            return 0
+        is_agent, reason = is_agent_caller()
+        if is_agent:
+            sys.stderr.write(
+                f"Refused `fleet orphan-auto-relaunch {action}`: changing orphan_auto_relaunch is the owner's job ({reason}).\n"
+            )
+            return 2
+        tok = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+        res = None
+        if not os.environ.get("FLEET_NO_DAEMON"):
+            import urllib.error
+            import urllib.request
+
+            port = int(os.environ.get("FLEET_PORT", str(DEFAULT_PORT)))
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/settings/orphan-auto-relaunch",
+                data=json.dumps({"mode": action}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {tok}"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=15.0) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                raw = e.read().decode("utf-8", errors="replace")
+                print(raw, file=sys.stderr)
+                return 1
+            except (urllib.error.URLError, OSError):
+                res = None
+        if res is None:
+            res = set_orphan_auto_relaunch(action)
+        _print_json(res)
+        return 0
+
+    p = sub.add_parser(
+        "orphan-auto-relaunch",
+        help="Read or set owner orphan_auto_relaunch mode (status|report-only|on)",
+    )
+    p.add_argument("action", nargs="?", default="status", choices=["status", "report-only", "on"])
+    p.set_defaults(func=_cmd_orphan_auto_relaunch)
+
+    def _cmd_chief_self_heal(a: argparse.Namespace) -> int:
+        action = str(a.action or "status").strip().lower()
+        if action == "status":
+            _print_json({"ok": True, "chief_self_heal": get_chief_self_heal()})
+            return 0
+        is_agent, reason = is_agent_caller()
+        if is_agent:
+            sys.stderr.write(
+                f"Refused `fleet chief-self-heal {action}`: changing chief_self_heal is the owner's job ({reason}).\n"
+            )
+            return 2
+        tok = os.environ.get("FLEET_OWNER_TOKEN") or get_or_create_auth_token()
+        res = None
+        if not os.environ.get("FLEET_NO_DAEMON"):
+            import urllib.error
+            import urllib.request
+
+            port = int(os.environ.get("FLEET_PORT", str(DEFAULT_PORT)))
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/settings/chief-self-heal",
+                data=json.dumps({"mode": action}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {tok}"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=15.0) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                raw = e.read().decode("utf-8", errors="replace")
+                print(raw, file=sys.stderr)
+                return 1
+            except (urllib.error.URLError, OSError):
+                res = None
+        if res is None:
+            res = set_chief_self_heal(action)
+        _print_json(res)
+        return 0
+
+    p = sub.add_parser(
+        "chief-self-heal",
+        help="Read or set owner chief_self_heal mode (status|off|on)",
+    )
+    p.add_argument("action", nargs="?", default="status", choices=["status", "off", "on"])
+    p.set_defaults(func=_cmd_chief_self_heal)
+
+    def _cmd_push(a: argparse.Namespace) -> int:
+        from fleetd.webpush import (
+            DEFAULT_TEST_ALERT_DELAY_SEC,
+            build_push_state_payload,
+            deliver_scheduled_test_alert,
+            schedule_test_alert,
+            setup_vapid_in_vault,
+        )
+
+        act = str(a.push_action or "status").strip().lower()
+        if act == "status":
+            st = build_push_state_payload()
+            if a.json:
+                _print_json(st)
+            else:
+                print(
+                    f"Web push: {st.get('summary') or st['status']} | configured={st['configured']} | "
+                    f"proven={st['proven']} | subscriptions={st['subscription_count']}"
+                )
+            return 0
+
+        is_agent, reason = is_agent_caller()
+        if is_agent:
+            sys.stderr.write(f"Refused `fleet push {act}`: Web Push setup and tests are the owner's job ({reason}).\n")
+            return 2
+
+        if act == "setup":
+            res = setup_vapid_in_vault(subject=a.subject or None, register_service=not a.no_service)
+            if a.json:
+                _print_json(res)
+            else:
+                print(f"VAPID private key stored in Vault ({res['vault_key']}).")
+                print(f"Public key written to webpush-public.json (subject: {res['subject']}).")
+                if not res.get("service_registered"):
+                    print(
+                        "Approve pinned Vault signer service once: "
+                        "vault service add fleet-webpush --label com.imaginativeprompting.fleet-vapid-signer"
+                    )
+            return 0
+
+        if act == "test":
+            delay = float(a.delay if a.delay is not None else DEFAULT_TEST_ALERT_DELAY_SEC)
+            rec = schedule_test_alert(delay_sec=delay, sub_id=a.sub_id or None)
+            if delay > 0:
+                print(f"Scheduled test alert {rec['id']} — close Fleet Deck; sending in {delay:.0f} s...")
+                time.sleep(delay)
+            out = deliver_scheduled_test_alert(rec["id"])
+            if a.json:
+                _print_json(out)
+            else:
+                print(
+                    f"Test alert {out['test_id']}: state={out['state']} "
+                    f"sent={out.get('sent', 0)} failed={out.get('failed', 0)}"
+                    + (f" error_code={out['error_code']}" if out.get("error_code") else "")
+                )
+            return 0 if out.get("ok") else 1
+
+        print(f"Unknown push action: {act}", file=sys.stderr)
+        return 2
+
+    p = sub.add_parser("push", help="Configure Vault-backed Web Push VAPID keys, inspect status, or send a test alert")
+    p.add_argument("push_action", nargs="?", default="status", choices=["status", "setup", "test"])
+    p.add_argument("--subject", default=None, help="VAPID subject (https://... or mailto:...)")
+    p.add_argument("--delay", type=float, default=None, help="Delay seconds before test alert send (default 60)")
+    p.add_argument("--sub-id", default=None, help="Target one enrolled subscription id for `push test`")
+    p.add_argument("--no-service", action="store_true", help="Skip `vault service add` during setup")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_cmd_push)
+
+    p = sub.add_parser("cleanup-tabs", help="Close idle leftover bare-shell iTerm2 tabs")
+    p.set_defaults(func=lambda _a: (_print_json(close_dead_shell_tabs()), 0)[1])
+
+    p = sub.add_parser("park", help="Cleanly park an idle session and persist its resume ID in manifest")
+    p.add_argument("name")
+    p.add_argument("--handoff", dest="handoff_path", help="Relative path to docs/handoffs/<module>.md")
+    p.add_argument("--stop-bg", action="store_true", help="Stop attached non-internal background processes before closing")
+    p.add_argument("--force", action="store_true", help="Park even if working or missing session_id")
+    p.set_defaults(
+        func=lambda a: (
+            _print_json(
+                park_via_daemon_or_local(
+                    a.name,
+                    handoff_path=a.handoff_path,
+                    force=a.force,
+                    stop_bg=a.stop_bg,
+                )
+            ),
+            0,
+        )[1]
+    )
+
+    p = sub.add_parser("reopen", help="Reopen a parked session (native resume on same CLI, handoff across CLIs)")
+    p.add_argument("name")
+    p.add_argument("--cli", choices=["claude", "codex", "agy"])
+    p.add_argument("--account")
+    p.add_argument("--model")
+    p.add_argument("--effort")
+    p.add_argument("--prompt")
+    p.add_argument("--headless", action="store_true")
+    p.set_defaults(
+        func=lambda a: (
+            _print_json(
+                reopen_via_daemon_or_local(
+                    a.name,
+                    cli=a.cli,
+                    account=a.account,
+                    model=a.model,
+                    effort=a.effort,
+                    prompt=a.prompt,
+                    headless=a.headless,
+                )
+            ),
+            0,
+        )[1]
+    )
+
+    p = sub.add_parser("audit", help="Audit 4-state activity, BG procs/ports, and parked sessions")
+    p.add_argument("--only-issues", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(
+        func=lambda a: (
+            (lambda sess, parked: (
+                _print_json({"sessions": sess, "parked": parked})
+                if a.json
+                else print(
+                    f"Live: {len(sess)} | working={sum(1 for s in sess if s['state']=='working')} "
+                    f"| idle+bg={sum(1 for s in sess if s['state']=='idle+bg')} "
+                    f"| idle={sum(1 for s in sess if s['state']=='idle')} | parked={len(parked)}\n"
+                    + "\n".join(
+                        f"  {s['name']:<30} {s['state']:<8} {s['cli']}/{s.get('account') or '?':<10} "
+                        f"bg={len(s.get('bg_procs') or [])} cron={'Y' if s.get('cron_suspect') else '-'}"
+                        for s in sess
+                        if (not a.only_issues or s["state"] == "idle+bg" or s.get("cron_suspect") or not s.get("session_id"))
+                    )
+                )
+            ))(list_sessions(), list_parked_sessions()),
+            0,
+        )[1]
+    )
+
+    p = sub.add_parser("codex-rc", help="Inspect or switch Codex mobile remote-control slot (status|terminal|pair)")
+    p.add_argument("subcmd", nargs="?", default="status", choices=["status", "terminal", "pair"])
+    p.set_defaults(func=cmd_codex_rc)
+
+    for ext_cli in list(CLI_SUBCOMMAND_HOOKS):
+        ext_cli(sub, _print_json)
+
+    p = sub.add_parser("bugs", help="Manage Fleet bug-report inbox watcher (status|list|poll|triage|baseline|enable|disable)")
+    p.add_argument("subcmd", nargs="?", default="status", choices=["status", "list", "poll", "triage", "baseline", "enable", "disable"])
+    p.add_argument("app", nargs="?", default=None, help="App id configured in ~/.ip-fleet/bug-watcher.json")
+    p.add_argument("report_id", nargs="?", default=None, help="Report id (for triage)")
+    p.add_argument("--status", default=None, help="Triage status: bug_fixing|fixed|feature_brief|dismissed|closed")
+    p.add_argument("--note", default="", help="Short triage summary note")
+    p.add_argument("--brief-id", default=None, help="Related Fleet brief id (for feature_brief)")
+    p.add_argument("--vault-key", default=None, help="Vault key name when enabling an app")
+    p.add_argument("--adapter", default=None, help="Override adapter (mcp_http_vault|wrangler_d1|cli_json)")
+    p.add_argument("--immediate", action="store_true", help="Bypass burst quiet window & cooldown on poll")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_bugs)
+
+    args = ap.parse_args()
+    return int(args.func(args) or 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

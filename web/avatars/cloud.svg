@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="cloudGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6BB8FF"/>
+      <stop offset="65%" stop-color="#4AA2FF"/>
+      <stop offset="100%" stop-color="#225FD2"/>
+    </linearGradient>
+  </defs>
+  <path d="M13 43 C7 42 7 30 16 28 C16 17 30 12 39 18 C46 16 54 22 52 30 C58 32 57 44 49 45 C46 50 38 51 34 47 C30 51 22 50 20 46 C16 47 13 45 13 43 Z"
+        fill="url(#cloudGrad)" stroke="#0B224A" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M21 24 C25 19 32 18 37 20" fill="none" stroke="#DCF3FF" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
+  <ellipse cx="26.5" cy="33" rx="3" ry="4.1" fill="#08142C"/>
+  <ellipse cx="38.5" cy="33" rx="3" ry="4.1" fill="#08142C"/>
+  <circle cx="25.5" cy="31.5" r="1.15" fill="#FFF"/>
+  <circle cx="37.5" cy="31.5" r="1.15" fill="#FFF"/>
+</svg>

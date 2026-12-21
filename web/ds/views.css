@@ -1,0 +1,1888 @@
+/* Fleet Deck design system: the screens. Layout only; every look comes from
+ * parts.css. Screens: One Tap, Agents, the session, Vault, Usage, Settings. */
+
+/* === One Tap: the page, the tap, done =================================== */
+
+.tap {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-top: calc(var(--safe-top) + var(--s-4));
+  padding-bottom: calc(var(--tabbar) + var(--safe-bottom));
+}
+
+.tap > .page-head,
+.tap-head,
+.tap-status,
+.tap-type,
+.tap-actions,
+.tap > .page-intro {
+  padding-right: calc(var(--gutter) + var(--safe-right));
+  padding-left: calc(var(--gutter) + var(--safe-left));
+}
+
+.tap > .page-head {
+  flex: none;
+  margin-right: 0;
+  padding-right: calc(var(--gutter) + var(--safe-right) - var(--s-12));
+}
+
+.tap > .page-intro {
+  margin-top: var(--s-12);
+}
+
+.tap-head {
+  flex: none;
+  padding-top: var(--s-4);
+  padding-bottom: var(--s-16);
+}
+
+.tap-head > .page-title {
+  margin-top: 0;
+}
+
+/* Who asked, and how long is left. */
+.tap-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  margin-top: var(--s-8);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-2);
+}
+
+.tap-meta > .tap-left {
+  margin-left: auto;
+  color: var(--ink-2);
+}
+
+/* When the reason already names the session, the time is the whole line: it
+ * starts where the reason does, not alone at the far edge. */
+.tap-meta > .tap-left:only-child {
+  margin-left: 0;
+}
+
+.tap-meta > .tap-left[data-tone="warning"] {
+  color: var(--warning);
+}
+
+/* The stage runs edge to edge on a phone: the picture gets every pixel. It
+ * has no fill of its own; the picture is the object. */
+.tap-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* a picture larger than the stage spills evenly on both sides */
+  overflow: hidden;
+  container-type: size;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The frame hugs the picture: as large as fits the stage at the picture's
+ * own shape (--ratio on the stage, set when the picture loads). Zoom and pan
+ * are a transform on it, so a tap maps straight onto the picture. */
+.tap-frame {
+  position: relative;
+  flex: none;
+  width: min(100cqw, calc(100cqh * var(--ratio, 1.6)));
+  aspect-ratio: var(--ratio, 1.6);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* Fill: the picture covers the stage and the rest is a drag away. A phone
+ * starts here, because a whole desktop page at phone width is too small to
+ * tap with any aim. */
+.tap-frame[data-zoom="fill"] {
+  width: max(100cqw, calc(100cqh * var(--ratio, 1.6)));
+}
+
+/* Turned to again: the last picture stands in, dimmed, until a new one is
+ * there. It is dim from the first frame, and only brightening takes time. */
+.tap-frame[data-state="old"] {
+  opacity: 0.35;
+}
+
+.tap-frame:not([data-state]) {
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+.tap-frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Where the finger landed: a ring that opens and lets go. It sits on the
+ * stage, not the picture, so it is the same size at any zoom, and it inverts
+ * what is under it, so it shows on any page. */
+.tap-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 2px #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  animation: ring var(--dur-sheet) var(--ease-out) both;
+}
+
+.tap-ring[data-state="held"] {
+  animation: none;
+}
+
+/* One zoom control, on the picture's corner: a small pale pill that all but
+ * disappears on a light page. It is solid, so it is the same pill on the dark
+ * stage, where a page zoomed out leaves the corner empty. Its target is
+ * 44 px; what shows is 28. */
+.tap-zoom {
+  position: absolute;
+  right: var(--s-4);
+  bottom: var(--s-4);
+  z-index: 1;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 44px;
+  padding: 0 var(--s-16);
+  color: #1c1b18;
+  font-size: var(--size-12);
+  line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tap-zoom::before {
+  content: "";
+  position: absolute;
+  inset: var(--s-8);
+  z-index: -1;
+  border-radius: var(--radius-full);
+  background: #f7f6f2;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.tap-zoom:active::before {
+  transform: scale(0.94);
+}
+
+/* The stage with no picture yet: one mark and one line, centered. */
+.tap-note {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-12);
+  max-width: 260px;
+  padding: var(--s-24);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink-3);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+}
+
+.tap-note > .icon {
+  width: 28px;
+  height: 28px;
+  color: var(--ink-3);
+}
+
+.tap-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: 44px;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-2);
+}
+
+/* A long line takes a second one rather than run past the edge. */
+.tap-status > .state {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+}
+
+.tap-status > .tap-more {
+  flex: none;
+  margin-left: auto;
+  margin-right: calc(var(--s-12) * -1);
+  gap: 2px;
+}
+
+.tap-actions {
+  flex: none;
+  display: grid;
+  gap: var(--s-4);
+  padding-bottom: var(--s-12);
+}
+
+/* Typing into the page: the field with its Send, then the two keys. It keeps
+ * its place while the page is closed, so the picture never changes size. */
+.tap-type {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  padding-bottom: var(--s-12);
+}
+
+.tap-type[data-state="closed"] {
+  visibility: hidden;
+}
+
+.tap-type > .field,
+.tap-type > .field > input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The list of the others is the sheet behind "2 more", on a desk too. */
+.tap-queue {
+  display: none;
+}
+
+/* A phone held sideways is short and wide. Stacked, the picture was left a
+ * strip 104 px high. So the picture takes the whole height at the left, and
+ * what it is, how long is left and Done stand beside it. */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .tap:has(> .tap-stage) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(296px, 34vw, 320px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "stage top"
+      "stage head"
+      "stage status"
+      "stage type"
+      "stage actions";
+    padding-left: var(--safe-left);
+  }
+
+  .tap:has(> .tap-stage) > :is(.page-head, .tap-head, .tap-status, .tap-type, .tap-actions) {
+    padding-left: var(--gutter);
+  }
+
+  .tap:has(> .tap-stage) > .page-head {
+    grid-area: top;
+  }
+
+  .tap:has(> .tap-stage) > .tap-head {
+    grid-area: head;
+    padding-bottom: 0;
+  }
+
+  .tap:has(> .tap-stage) > .tap-stage {
+    grid-area: stage;
+  }
+
+  .tap:has(> .tap-stage) > .tap-status {
+    grid-area: status;
+    align-self: end;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .tap:has(> .tap-stage) > .tap-type {
+    grid-area: type;
+  }
+
+  .tap:has(> .tap-stage) > .tap-actions {
+    grid-area: actions;
+  }
+}
+
+/* On a desk the page is one column exactly as wide as the picture: the reason
+ * above it, the status line, the field and Done under it, all on the
+ * picture's two edges. The width is the largest picture that fits the window both ways
+ * (--ratio is on .tap), so nothing is left over below it. */
+@media (min-width: 900px) {
+  .tap {
+    --tap-chrome: 192px; /* everything above and below the picture */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "head head"
+      "stage stage"
+      "status status"
+      "type actions";
+    align-content: start;
+    width: min(100%, calc((100dvh - var(--tap-chrome)) * var(--ratio, 1.6) + var(--s-64)));
+    height: auto;
+    min-height: 0;
+    margin: 0 auto;
+    padding: var(--s-32);
+  }
+
+  .tap > .page-head {
+    display: none;
+  }
+
+  .tap-head,
+  .tap-status,
+  .tap-type,
+  .tap-actions,
+  .tap > .page-intro {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  /* The reason on the left, who and how long on the right, one line. */
+  .tap-head {
+    grid-area: head;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-24);
+    padding-top: 0;
+    padding-bottom: var(--s-16);
+  }
+
+  .tap-head > .page-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    max-width: none;
+  }
+
+  .tap-meta {
+    flex: none;
+    gap: var(--s-16);
+    margin: 0;
+  }
+
+  /* The stage takes the picture's shape. Closed, it is the same slab, so
+   * nothing jumps when the page opens. */
+  .tap-stage {
+    grid-area: stage;
+    flex: none;
+    width: 100%;
+    aspect-ratio: var(--ratio, 1.6);
+    border-radius: var(--radius-16);
+    background: var(--surface);
+  }
+
+  .tap-status {
+    grid-area: status;
+    min-height: 40px;
+    padding-top: var(--s-12);
+    padding-bottom: 0;
+  }
+
+  .tap-type {
+    grid-area: type;
+    padding-top: var(--s-4);
+    padding-bottom: 0;
+  }
+
+  .tap-actions {
+    grid-area: actions;
+    padding-top: var(--s-4);
+    padding-bottom: 0;
+    padding-left: var(--s-12);
+  }
+
+  /* As wide as its longest wording, "Open with Face ID", so the row beside it
+   * does not move when the button's words change. */
+  .tap-actions > .btn {
+    min-width: 176px;
+  }
+
+  /* Nothing waiting: the statement alone, where every page's statement sits. */
+  .tap[data-state="idle"] {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+
+  .tap[data-state="idle"] > .page-intro {
+    margin-top: 0;
+    max-width: 560px;
+  }
+}
+
+/* === Agents ============================================================= */
+
+/* Asking: closed, it is one line. Open, each ask is a group on the canvas. */
+.asks-head {
+  margin-bottom: 0;
+  min-height: var(--control);
+}
+
+/* One line under the head. Opening, it folds away while the asks unfold, so
+ * the rows under it never step up before they move down: it is one line, so
+ * its height is known. */
+.asks-peek {
+  display: block;
+  height: var(--line-14);
+  margin-top: calc(var(--s-4) * -1);
+  overflow: hidden;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    height var(--dur-move) var(--ease-out),
+    margin-top var(--dur-move) var(--ease-out),
+    opacity var(--dur-quick) var(--ease-standard),
+    visibility 0s linear 0s;
+}
+
+.asks[data-open] > .asks-peek {
+  height: 0;
+  margin-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, 0s, 0s, var(--dur-move);
+}
+
+/* Closed, both lines are the button: the head's target covers the block. */
+.asks {
+  position: relative;
+}
+
+.asks:not([data-open]) > .asks-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.asks-list {
+  display: grid;
+}
+
+/* The asks beside the list: a desk only (see the split below). */
+.asks-pane {
+  display: none;
+}
+
+.ask {
+  position: relative;
+  padding: var(--s-16) 0 var(--s-20);
+}
+
+/* A row on its way out still stands among its neighbours in the page. So the
+ * first and the last are counted without it, or the rest would jump by this
+ * padding at the moment it is gone; the row itself keeps the padding it had. */
+.ask:first-child,
+.ask:nth-child(1 of :not([data-leaving])) {
+  padding-top: var(--s-4);
+}
+
+.ask + .ask:not(:nth-child(1 of :not([data-leaving])))::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--hair);
+}
+
+.ask-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+}
+
+.ask-who {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.ask-when {
+  margin-left: auto;
+  font-size: var(--size-12);
+  color: var(--ink-3);
+}
+
+/* The question leads: the heaviest line of its ask. */
+.ask-question {
+  margin-top: var(--gap-bound);
+  font-weight: 600;
+  color: var(--ink-1);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.ask-body {
+  margin-top: var(--gap-bound);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-2);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.ask-body > * + * {
+  margin-top: var(--s-8);
+}
+
+.ask-body strong {
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.ask-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+  margin-top: var(--s-12);
+}
+
+.ask > .choices,
+.ask > .choice-pictures {
+  margin-top: var(--s-8);
+}
+
+.ask > .choice-pictures {
+  margin-top: var(--s-12);
+}
+
+.ask-reply {
+  margin-top: var(--s-12);
+}
+
+.ask-actions {
+  display: flex;
+  gap: var(--s-8);
+  margin-top: var(--s-16);
+}
+
+/* A request to start sessions: each session and where it would run. */
+/* Names on the left, accounts on the right: two columns across every row, so
+ * the pickers are one width (the widest) and their left edges line up. */
+.ask-sessions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(62%);
+  column-gap: var(--gap-item);
+  margin-top: var(--s-8);
+}
+
+.ask-session {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: var(--control);
+  padding: var(--s-4) 0;
+}
+
+.ask-session > .picker {
+  display: flex;
+  max-width: none;
+}
+
+.ask-session > .picker > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.ask-session > .state {
+  justify-self: end;
+}
+
+.ask-session-name {
+  min-width: 0;
+  font-weight: 500;
+}
+
+/* The account picker: a native select wearing the chip's clothes. */
+.picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 62%;
+  height: var(--control-sm);
+  border-radius: var(--control-sm-radius);
+  background: var(--fill);
+  color: var(--ink-1);
+  font-size: var(--size-14);
+  line-height: 1;
+}
+
+.picker > select {
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 100%;
+  height: 100%;
+  padding: 0 var(--s-32) 0 var(--s-12);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .picker > select {
+    height: 44px;
+    margin: -4px 0;
+  }
+}
+
+/* The select inside draws no box of its own; reached by keyboard, the chip
+ * wears the ring. */
+.picker:has(select:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.picker > .icon {
+  position: absolute;
+  right: var(--s-8);
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+/* The session list. */
+.find {
+  margin-top: var(--gap-section);
+}
+
+.find + .section {
+  margin-top: var(--s-24);
+}
+
+.row-more {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: var(--control);
+  padding-left: calc(var(--row-bleed) + var(--lead, 36px) + var(--gap-item));
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-3);
+  position: relative;
+  text-align: left;
+}
+
+.row-more::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--row-bleed);
+  left: calc(var(--row-bleed) + var(--lead, 36px) + var(--gap-item));
+  height: 1px;
+  background: var(--hair);
+}
+
+/* === The session: a conversation ======================================== */
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100dvh;
+  background: var(--canvas);
+}
+
+/* On a phone the session is a page that slides over the list. */
+@media (max-width: 899.98px) {
+  .talk {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    transform: translateX(100%);
+    transition: transform calc(var(--dur-sheet) * var(--exit)) var(--ease-in);
+    will-change: transform;
+  }
+
+  .talk[data-open] {
+    transform: translateX(0);
+    transition: transform var(--dur-sheet) var(--ease-out);
+  }
+}
+
+.talk-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  min-height: 52px;
+  padding: calc(var(--safe-top) + var(--s-4)) calc(var(--s-8) + var(--safe-right)) var(--s-4)
+    calc(var(--s-4) + var(--safe-left));
+}
+
+.talk-head {
+  position: relative;
+  z-index: 2;
+}
+
+/* A page that needs his tap is said in a conversation too, by the
+ * conversation's own card: under the head, in the flow, so the words start
+ * under it and it comes and goes with the conversation. It stands over the
+ * words and under the head's menu. On a desk the sidebar says it, and the
+ * conversation has none; with nothing waiting it is hidden. */
+.talk-cards {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  padding: var(--s-4) calc(var(--s-12) + var(--safe-right)) 0 calc(var(--s-12) + var(--safe-left));
+}
+
+
+/* Where the conversation scrolls under the head, and above the field, its
+ * words fade into the page over 16 px. A line cut in half never touches the
+ * name above it. No rule is drawn: the fade is the edge. */
+.talk-head::after,
+.composer::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: var(--s-16);
+  pointer-events: none;
+}
+
+.talk-head::after,
+.talk-cards::after {
+  top: 100%;
+  background: linear-gradient(var(--canvas) 30%, transparent);
+}
+
+/* With a card under the head, the words fade under the card, not under the
+ * head: there the fade would lie on the card. */
+.talk-cards::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: var(--s-16);
+  pointer-events: none;
+}
+
+.talk-head:has(+ .talk-cards > .tap-card)::after {
+  content: none;
+}
+
+.composer::before {
+  bottom: 100%;
+  background: linear-gradient(transparent, var(--canvas) 70%);
+}
+
+/* The menu drops from the bar's right end, under the button that opens it. */
+.talk-head > .menu {
+  top: calc(100% - var(--s-4));
+  right: calc(var(--s-8) + var(--safe-right));
+}
+
+/* The arrow's own box is the space between it and the character. */
+.talk-head > .talk-back {
+  margin-right: calc(var(--s-12) * -1);
+}
+
+.talk-head > .crew {
+  --lead: 28px;
+}
+
+.talk-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0;
+}
+
+.talk-name {
+  font-size: var(--size-16);
+  line-height: var(--line-16);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.talk-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  color: var(--ink-3);
+}
+
+/* The stream is what a leaving thing in it is placed from, so it fades where it stood and is cut by the stream's
+ * own edge, never drawn over the field under it. */
+.talk-stream {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-16) calc(var(--gutter) + var(--safe-right)) var(--s-24) calc(var(--gutter) + var(--safe-left));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-24);
+}
+
+/* Chrome moves the page by itself when what stands above changes height. Here
+ * the rows are placed and glide from where they stood, so it would be twice. */
+.talk-stream:has([data-leaving]) {
+  overflow-anchor: none;
+}
+
+.talk-stream > * {
+  width: 100%;
+  max-width: var(--column);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* One column, no wider than the turn: left to itself the column grows to its longest unbroken line, and the
+ * working line ran past the margin to the screen's edge with nothing to cut it. */
+.msg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* What is said is reading text: 16 on a desk too, where controls are 14. */
+.msg-text {
+  font-size: var(--size-16);
+  line-height: var(--line-16);
+}
+
+/* The session's words sit on the canvas. */
+.msg[data-from="session"] > .msg-text {
+  color: var(--ink-1);
+}
+
+/* The owner's words are the only bubbles. */
+.msg[data-from="you"] {
+  justify-items: end;
+}
+
+.msg[data-from="you"] > .msg-text {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: var(--radius-16) var(--radius-16) var(--s-4) var(--radius-16);
+  background: var(--fill);
+}
+
+/* A note from another session reads as a quiet aside. */
+.msg[data-from="other"] > .msg-text {
+  color: var(--ink-2);
+}
+
+/* Under a message: one line of small text. The space on each side of a dot
+ * is kept as typed, so both sides match. */
+.msg-meta {
+  display: flex;
+  align-items: center;
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  color: var(--ink-3);
+  white-space: pre;
+}
+
+.msg-meta > .working,
+.msg-meta > .icon {
+  margin-right: 6px;
+}
+
+.msg-meta .state {
+  gap: 4px;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 400;
+}
+
+.msg-meta .state-mark {
+  width: 14px;
+  height: 14px;
+}
+
+.msg-text code,
+.msg-text pre {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.msg-text pre {
+  margin-top: var(--s-8);
+  padding: var(--s-12);
+  border-radius: var(--radius-12);
+  background: var(--fill);
+  overflow-x: auto;
+}
+
+/* A question this session is waiting on, at the end of its conversation: the
+ * same ask as in the Asking list, answered right here. It is the session
+ * speaking, so its name is not repeated. The hairline that rules it off from
+ * the conversation is the ask's own, not the section's: when steps unfold
+ * above it the ask glides down, and its line has to travel with it. */
+.talk-ask .ask:first-child,
+.talk-ask .ask:nth-child(1 of :not([data-leaving])) {
+  padding-top: var(--s-16);
+}
+
+.talk-ask .ask:first-child::before,
+.talk-ask .ask:nth-child(1 of :not([data-leaving]))::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--hair);
+}
+
+.talk-ask .ask:last-child,
+.talk-ask .ask:nth-last-child(1 of :not([data-leaving])) {
+  padding-bottom: 0;
+}
+
+.talk-ask .ask-who {
+  display: none;
+}
+
+.talk-ask .ask-when {
+  margin-left: 0;
+}
+
+/* While a question with its own field is open, the composer is not drawn: one
+ * field at the foot of a conversation, and it answers what was asked. So that
+ * field is the composer's size and sits where the composer sits. */
+.talk-ask .field.ask-reply {
+  margin-top: var(--s-16);
+}
+
+.talk-ask .field.ask-reply > input {
+  height: 44px;
+  border-radius: 22px;
+  font-size: var(--size-16);
+}
+
+.talk-ask .field.ask-reply > .field-action {
+  width: 44px;
+  height: 44px;
+}
+
+/* When that question leaves, the composer is drawn in the same change. A swap is one frame: the leaving field is
+ * gone at once, not faded under the composer (the rest of the question fades, and keeps its height). */
+.talk [data-leaving] .ask-reply {
+  visibility: hidden;
+}
+
+.talk-stream:is(:last-child, :has(+ .talk-new:last-child)) {
+  padding-bottom: calc(var(--s-12) + var(--safe-bottom));
+}
+
+/* One group per turn: the words, then one small line under them that says
+ * who, when someone else said it; when; and how many steps it took. The
+ * steps are the one thing in that line he can press, so they are a shade
+ * lighter than the rest and end in an arrow, which turns down when they are
+ * open. */
+.steps {
+  display: inline-flex;
+  align-items: center;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--ink-2);
+}
+
+.steps > .icon {
+  width: 14px;
+  height: 14px;
+  margin-right: -4px;
+  transition: transform var(--dur-quick) var(--ease-out);
+}
+
+.steps[aria-expanded="true"] > .icon {
+  transform: rotate(90deg);
+}
+
+@media (hover: hover) {
+  .steps:hover {
+    color: var(--ink-1);
+  }
+}
+
+/* The steps behind "6 steps" open under that line, inside the group, on its
+ * left edge: one quiet line each. */
+.steps-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  list-style: none;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-3);
+}
+
+/* --- Words in Markdown --------------------------------------------------- */
+
+/* What a session writes has a shape of its own: paragraphs, headings, lists,
+ * tables, code. Air and weight carry it; nothing is boxed but code. */
+.msg-text > * + * {
+  margin-top: var(--s-12);
+}
+
+.msg-text > .md-h {
+  font-weight: 600;
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+
+.msg-text > * + .md-h {
+  margin-top: var(--s-20);
+}
+
+.msg-text > .md-h + * {
+  margin-top: var(--s-8);
+}
+
+.msg-text > :is(.md-h1, .md-h2) {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: var(--size-20);
+  line-height: var(--line-20);
+  letter-spacing: var(--track-head);
+}
+
+.msg-text strong {
+  font-weight: 600;
+}
+
+.msg-text :is(ul, ol) {
+  padding-left: 1.4em;
+}
+
+.msg-text ul {
+  list-style: disc;
+}
+
+.msg-text ol {
+  list-style: decimal;
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-text li::marker {
+  color: var(--ink-3);
+}
+
+.msg-text li + li,
+.msg-text li > :is(ul, ol) {
+  margin-top: var(--s-4);
+}
+
+.msg-text ul.md-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.md-task-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-8);
+}
+
+.md-check {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border-radius: var(--s-4);
+  box-shadow: inset 0 0 0 1.5px var(--ink-4);
+  font-size: var(--size-12);
+  line-height: 1;
+}
+
+.msg-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ink-4);
+  text-underline-offset: 3px;
+}
+
+.md-quote {
+  padding-left: var(--s-12);
+  box-shadow: inset 2px 0 0 var(--hair);
+  color: var(--ink-2);
+}
+
+.md-hr {
+  height: 1px;
+  border: 0;
+  background: var(--hair);
+}
+
+.msg-text code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--fill);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The files he sent, by name: each one whole, on one line if it fits. */
+.msg[data-from="you"] .msg-text :not(pre) > code {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* A wide table moves sideways by itself; the page never does. */
+.md-table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.md-table {
+  border-collapse: collapse;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+
+.md-table :is(th, td) {
+  min-width: 72px;
+  padding: var(--s-8) var(--s-20) var(--s-8) 0;
+  border-bottom: 1px solid var(--hair);
+  text-align: left;
+  vertical-align: top;
+}
+
+.md-table th {
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.code-block {
+  border-radius: var(--radius-12);
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: var(--s-12);
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  color: var(--ink-3);
+}
+
+.code-copy-btn {
+  min-width: 44px;
+  min-height: var(--control);
+  padding: 0 var(--s-12);
+  color: var(--ink-2);
+}
+
+.code-block > pre {
+  margin: 0;
+  padding: 0 var(--s-12) var(--s-12);
+  background: none;
+  border-radius: 0;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.code-block code {
+  padding: 0;
+  background: none;
+}
+
+/* --- Steps and other sessions: one quiet line each ------------------------ */
+
+.steps-run {
+  gap: 0;
+  margin-top: calc(var(--s-12) * -1);
+  margin-bottom: calc(var(--s-12) * -1);
+}
+
+.steps-run > .steps {
+  justify-self: start;
+  min-height: var(--control);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  gap: 6px;
+}
+
+.steps-run > .steps > .state-mark {
+  color: var(--negative);
+}
+
+.steps-now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* as wide as the turn, not as its longest command */
+}
+
+.steps-run > .steps-list {
+  gap: 0;
+  margin-top: 0;
+}
+
+.step,
+.peer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  min-height: var(--control);
+  text-align: left;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-3);
+}
+
+:is(.step, .peer) > .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-left: calc(var(--s-4) * -1);
+  color: var(--ink-4);
+  transition: transform var(--dur-quick) var(--ease-out);
+}
+
+:is(.step, .peer)[aria-expanded="true"] > .icon {
+  transform: rotate(90deg);
+}
+
+.step > .state {
+  flex: none;
+}
+
+.peer-who {
+  flex: none;
+  max-width: 60%;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.peer-words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  button:is(.step, .peer):hover {
+    color: var(--ink-1);
+  }
+}
+
+.peer-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+
+.step-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  padding-bottom: var(--s-12);
+}
+
+.step-label {
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  color: var(--ink-3);
+}
+
+.step-text {
+  max-height: 260px;
+  margin: 0 0 var(--s-8);
+  padding: var(--s-12);
+  border-radius: var(--radius-12);
+  background: var(--fill);
+  font-family: var(--font-mono);
+  font-size: var(--size-12);
+  line-height: 1.55;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Over the end of the words while he reads further up: it takes no room. */
+.talk-new {
+  position: relative;
+  z-index: 3;
+  height: 0;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+}
+
+.talk-new > .btn {
+  margin-bottom: var(--s-8);
+  background: var(--sheet);
+  box-shadow: var(--shadow-pop);
+}
+
+.talk-new:last-child > .btn {
+  margin-bottom: calc(var(--s-12) + var(--safe-bottom));
+}
+
+/* No session picked (a desk): one quiet line, in the middle. */
+.talk-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--s-32);
+  text-align: center;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+}
+
+/* The session's own terminal: mono, wrapped, as it is. */
+.talk-terminal {
+  font-family: var(--font-mono);
+  font-size: var(--size-12);
+  line-height: 1.55;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.composer {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  padding: var(--s-8) calc(var(--gutter) + var(--safe-right)) calc(var(--s-12) + var(--safe-bottom))
+    calc(var(--gutter) + var(--safe-left));
+}
+
+/* Over the field: a message made of files, or what went wrong and its button, on one middle line. */
+.composer-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto var(--s-8);
+}
+
+/* What he types and the button that sends it sit side by side: a field and a
+ * disc, never a disc inside the field. Both are 44 tall. */
+.composer-field {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-8);
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+}
+
+.composer-field > textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 160px;
+  padding: 10px var(--s-16);
+  border-radius: 22px;
+  background: var(--fill);
+  resize: none;
+  font-size: var(--size-16);
+  line-height: var(--line-16);
+  transition: background-color var(--dur-press) var(--ease-standard);
+}
+
+/* The same focus every field shows: a lighter fill and a line inside it. */
+.composer-field > textarea:focus {
+  background: var(--fill-hover);
+  box-shadow: inset 0 0 0 1.5px var(--ink-4);
+}
+
+.composer-field > .icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+}
+
+/* === Send files ========================================================= */
+
+/* A page of its own, opened from Settings: one reading column, no tabs. Where
+ * the files go, one button, then what is on its way. */
+.page.upload {
+  max-width: calc(var(--measure) + (var(--gutter) + var(--safe-right)) + (var(--gutter) + var(--safe-left)));
+}
+
+/* Back, then the page's name: the arrow's glyph, not its target, meets the edge. */
+.upload > .page-head {
+  justify-content: flex-start;
+  gap: var(--s-4);
+  margin-right: 0;
+  margin-left: calc((var(--control) - 20px) / -2);
+}
+
+.upload-where {
+  display: grid;
+  gap: var(--gap-item);
+}
+
+.upload-where > .row {
+  min-height: var(--control);
+  padding: 0;
+  align-items: center;
+}
+
+.upload-cta {
+  display: grid;
+  gap: var(--gap-item);
+  justify-items: start;
+  margin-top: var(--gap-group);
+}
+
+/* The button is a label over a real file input: iOS opens Photos only from a
+ * press on one. The input fills the button and is never seen. */
+.upload-choose {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.upload-choose > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-choose:has(> input:disabled) {
+  background: var(--fill-hover);
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.upload-choose:has(> input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.upload-tip {
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+
+.section > .upload-tip {
+  margin-top: var(--gap-item);
+}
+
+.section-label + .upload-tip {
+  margin-top: 0;
+  margin-bottom: var(--s-4);
+}
+
+.upload-cta + .section {
+  margin-top: var(--gap-section);
+}
+
+/* A file on its way: its name and size, one line of status, and how far it
+ * has got. Pause and cancel sit beside it, not on it. */
+.upload-file {
+  align-items: flex-start;
+}
+
+.upload-file .meter-track {
+  margin-top: var(--s-8);
+}
+
+.upload-file[data-state="paused"] .meter-fill,
+.upload-file[data-state="waiting"] .meter-fill {
+  background: var(--ink-3);
+}
+
+.upload-file[data-state="failed"] .meter-fill {
+  background: var(--negative);
+}
+
+.upload-actions {
+  display: inline-flex;
+  flex: none;
+  margin: -2px calc((var(--control) - 20px) / -2) 0 0;
+}
+
+/* On a desk it has no sidebar to name it, so it keeps its own head, and the
+ * column sits in the middle of the window. */
+@media (min-width: 900px) {
+  .page.upload {
+    margin: 0 auto;
+    padding-top: var(--s-48);
+  }
+
+  .upload > .page-head {
+    position: static;
+    min-height: var(--control);
+    margin-bottom: var(--s-16);
+  }
+
+  .upload > .page-head > .page-name {
+    display: inline;
+  }
+
+  .upload-cta > .btn[data-size="lg"] {
+    display: inline-flex;
+    width: auto;
+    min-width: 200px;
+  }
+}
+
+/* === Vault ============================================================== */
+
+/* A request sits on the canvas like an ask: one sentence, who asked, two
+ * buttons. Hairlines between requests; nothing is boxed. */
+.requests {
+  display: grid;
+}
+
+.request {
+  position: relative;
+  padding: var(--s-16) 0 var(--s-20);
+}
+
+.request:first-child,
+.request:nth-child(1 of :not([data-leaving])) {
+  padding-top: 0;
+}
+
+.request:last-child,
+.request:nth-last-child(1 of :not([data-leaving])) {
+  padding-bottom: 0;
+}
+
+.requests + .section {
+  margin-top: var(--gap-section);
+}
+
+.request + .request:not(:nth-child(1 of :not([data-leaving])))::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--hair);
+}
+
+/* The sentence is UI text, not a headline: a key's name sits inside it. */
+.request-head {
+  font-size: var(--text-body);
+  line-height: var(--line-body);
+  font-weight: 500;
+  color: var(--ink-1);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.request-line {
+  margin-top: var(--gap-bound);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-2);
+}
+
+.request-line + .request-line {
+  margin-top: 0;
+}
+
+.request-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  margin-top: var(--s-12);
+}
+
+.request-actions > .btn[data-kind="solid"] {
+  min-width: 132px;
+}
+
+/* Keys: a project's name over its keys. */
+.vault-keys {
+  margin-top: var(--gap-section);
+}
+
+.vault-keys .field {
+  margin-bottom: var(--s-16);
+}
+
+.key-group + .key-group {
+  margin-top: var(--s-24);
+}
+
+.key-project {
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.key-group .row-title {
+  font-weight: 400;
+}
+
+/* On a desk the keys are a second column beside the requests. */
+@media (min-width: 900px) {
+  .page.vault[data-layout="two"] {
+    display: grid;
+    grid-template-columns: minmax(0, 600px) minmax(0, 360px);
+    column-gap: var(--s-64);
+    align-items: start;
+    max-width: none;
+  }
+
+  .vault-keys {
+    margin-top: 0;
+  }
+}
+
+/* === Usage ============================================================== */
+
+/* An account is a group on the canvas: its name and what runs on it, then one
+ * meter for each limit. Space, not lines, separates accounts. */
+.accounts {
+  display: grid;
+  gap: var(--gap-group);
+}
+
+.section-label + .accounts {
+  margin-top: var(--gap-bound);
+}
+
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-item);
+  min-height: var(--control-sm);
+  margin-bottom: var(--s-12);
+}
+
+.account-name {
+  font-size: var(--text-body);
+  line-height: var(--line-body);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.account-line {
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-3);
+}
+
+/* Whatever follows the name's line (Hand off, the switch) goes to the right edge. */
+.account-head > .account-line,
+.account-head > .state {
+  margin-right: auto;
+}
+
+/* The switch here is used once in a while: drawn a size down, so a column of
+ * them does not outshout the meters. */
+.account-head > .switch {
+  --switch-w: 40px;
+  --switch-h: 24px;
+}
+
+.account-note {
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-2);
+}
+
+.account[data-state="off"] .meter {
+  opacity: 0.45;
+}
+
+.account[data-state="off"] .account-name,
+.account[data-state="signedOut"] .account-name {
+  color: var(--ink-2);
+}
+
+/* On a wide desk the accounts of one kind sit two across: the page is read in
+ * one screen instead of a long scroll down its left half. */
+@media (min-width: 1240px) {
+  .app [data-tab="usage"] .page {
+    max-width: 1160px;
+  }
+
+  .accounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-64);
+    row-gap: var(--s-48);
+  }
+
+  .app [data-tab="usage"] .section > .list {
+    max-width: calc((100% - var(--s-64)) / 2);
+  }
+}
+
+/* === Desk: a list beside the thing it opens ============================= */
+
+@media (min-width: 900px) {
+  .split {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .split-list {
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: inset -1px 0 0 var(--hair);
+  }
+
+  .split-list > .page {
+    padding-right: var(--s-24);
+    padding-left: var(--s-24);
+  }
+
+  .split-list .page-head {
+    right: var(--s-24);
+  }
+
+  /* The conversation is one reading column, centered in the pane: the name,
+   * every message, the menu and the words being typed share its two edges.
+   * The character hangs in the margin. */
+  .talk,
+  .asks-pane {
+    --talk-pad: var(--s-64);
+  }
+
+  .talk-head {
+    gap: var(--s-12);
+    width: min(100%, calc(var(--measure) + var(--talk-pad) * 2));
+    min-height: 72px;
+    margin: 0 auto;
+    padding: var(--s-16) var(--talk-pad);
+  }
+
+  .talk-head > .crew {
+    --lead: 28px;
+    position: absolute;
+    left: calc(var(--talk-pad) - 28px - var(--s-12));
+  }
+
+  .talk-head > .talk-back {
+    display: none;
+  }
+
+  /* The menu button's dots, not its box, meet the column's right edge. */
+  .talk-head > .icon-btn:last-of-type {
+    margin-right: -9px;
+  }
+
+  .talk-head > .menu {
+    right: var(--talk-pad);
+  }
+
+  .talk-stream {
+    padding: var(--s-16) var(--talk-pad) var(--s-32);
+  }
+
+  .talk-stream > * {
+    max-width: var(--measure);
+  }
+
+  /* The field starts its own inset outside the column, so what is typed
+   * starts on the column's edge; the send button ends on its right edge. */
+  .composer {
+    padding: var(--s-8) var(--talk-pad) var(--s-24) calc(var(--talk-pad) - var(--s-16));
+  }
+
+  .composer-field,
+  .composer-files {
+    max-width: calc(var(--measure) + var(--s-16));
+  }
+
+  .composer-field > textarea {
+    min-height: 40px;
+    padding: 8px var(--s-16);
+    border-radius: 20px;
+  }
+
+  .composer-field > .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .talk-ask .field.ask-reply {
+    margin-left: calc(var(--s-16) * -1);
+  }
+
+  .talk-ask .field.ask-reply > input {
+    height: 40px;
+    border-radius: 20px;
+  }
+
+  .talk-ask .field.ask-reply > .field-action {
+    width: 40px;
+    height: 40px;
+  }
+
+  .talk-stream:is(:last-child, :has(+ .talk-new:last-child)) {
+    padding-bottom: var(--s-24);
+  }
+
+  /* Asking, on a desk: the head is a row that opens the asks beside the list.
+   * It never unfolds inside the narrow column. */
+  .split .asks > .disclosure-body {
+    display: none;
+  }
+
+  .split .asks > .asks-head::after {
+    inset: calc(var(--s-4) * -1) calc(var(--s-12) * -1) calc(var(--s-8) * -1);
+    border-radius: var(--radius-12);
+    transition: background-color var(--dur-press) var(--ease-standard);
+  }
+
+  .split .asks > .asks-head[aria-current="true"]::after {
+    background: var(--fill);
+  }
+
+  .split .asks > .asks-head:hover::after {
+    background: var(--fill);
+  }
+
+  .asks-pane {
+    display: block;
+    min-width: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .asks-pane-inner {
+    width: min(100%, calc(var(--measure) + var(--talk-pad) * 2));
+    margin: 0 auto;
+    padding: var(--s-32) var(--talk-pad) var(--s-64);
+  }
+
+  .asks-pane-inner > .title {
+    margin-bottom: var(--s-16);
+  }
+
+  .find {
+    margin-top: var(--gap-group);
+  }
+}

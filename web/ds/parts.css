@@ -1,0 +1,1677 @@
+/* Fleet Deck design system: parts.
+ *
+ * One level of container: only .surface, .sheet, .menu and .toast are filled
+ * regions, and none of them may hold another. Controls are fills, never
+ * borders. A hairline only separates rows of one list. Names and states are
+ * the contract in docs/design/REDESIGN.md section 8. */
+
+/* --- Button ------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-icon);
+  flex: none;
+  height: var(--control);
+  padding: 0 var(--s-16);
+  border-radius: var(--control-radius);
+  background: var(--fill);
+  color: var(--ink-1);
+  font-size: var(--text-body);
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-press) var(--ease-standard),
+    color var(--dur-press) var(--ease-standard),
+    transform var(--dur-press) var(--ease-out),
+    opacity var(--dur-quick) var(--ease-standard);
+}
+
+.btn:active {
+  transform: scale(0.97);
+  background: var(--fill-press);
+}
+
+.btn[data-kind="solid"] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.btn[data-kind="solid"]:active {
+  background: var(--solid-hover);
+}
+
+.btn[data-kind="ghost"] {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.btn[data-kind="ghost"]:active {
+  background: var(--fill);
+  color: var(--ink-1);
+}
+
+.btn[data-kind="danger"] {
+  color: var(--negative);
+}
+
+.btn[data-size="lg"] {
+  display: flex;
+  width: 100%;
+  height: var(--control-lg);
+}
+
+.btn[data-size="sm"] {
+  height: var(--control-sm);
+  padding: 0 var(--s-12);
+  border-radius: var(--control-sm-radius);
+  font-size: var(--size-14);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.4;
+  transform: none;
+}
+
+/* The one white button, before it can be pressed, is a quiet slab: half-lit
+ * white would still be the loudest thing on the screen. */
+.btn[data-kind="solid"]:disabled:not([data-state="busy"]),
+.btn[data-kind="solid"][aria-disabled="true"]:not([data-state="busy"]) {
+  opacity: 1;
+  background: var(--fill-hover);
+  color: var(--ink-3);
+}
+
+/* Busy keeps the button's width and swaps the word for a turning arc, in one frame both ways. The word's fill
+ * goes, not its colour: a button's colour fades, and the arc would turn over a fading word, then the word would
+ * fade back into an empty button. */
+.btn[data-state="busy"] {
+  -webkit-text-fill-color: transparent;
+  position: relative;
+  pointer-events: none;
+}
+
+.btn[data-state="busy"] > .icon {
+  visibility: hidden;
+}
+
+.btn[data-state="busy"]::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--ink-2);
+  border-top-color: transparent;
+  animation: turn 700ms linear infinite;
+}
+
+.btn[data-kind="solid"][data-state="busy"]::before {
+  border-color: var(--on-solid);
+  border-top-color: transparent;
+}
+
+.btn[data-state="done"] {
+  background: var(--positive-bg);
+  color: var(--positive);
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--fill-hover);
+  }
+
+  .btn[data-kind="solid"]:hover {
+    background: var(--solid-hover);
+  }
+
+  .btn[data-kind="ghost"]:hover {
+    background: var(--fill);
+    color: var(--ink-1);
+  }
+
+  .btn[data-state="done"]:hover {
+    background: var(--positive-bg);
+  }
+}
+
+/* --- Icon button -------------------------------------------------------- */
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--control);
+  height: var(--control);
+  border-radius: var(--control-radius);
+  color: var(--ink-2);
+  transition:
+    background-color var(--dur-press) var(--ease-standard),
+    color var(--dur-press) var(--ease-standard),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.icon-btn:active {
+  background: var(--fill-press);
+  color: var(--ink-1);
+  transform: scale(0.94);
+}
+
+.icon-btn[data-kind="quiet"] {
+  background: var(--fill);
+  color: var(--ink-1);
+}
+
+.icon-btn[data-kind="solid"] {
+  background: var(--solid);
+  color: var(--on-solid);
+  border-radius: var(--radius-full);
+}
+
+.icon-btn[data-size="sm"] {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--control-sm-radius);
+}
+
+.icon-btn[data-kind="solid"][data-size="sm"] {
+  border-radius: var(--radius-full);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+}
+
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--fill);
+    color: var(--ink-1);
+  }
+
+  .icon-btn[data-kind="solid"]:hover {
+    background: var(--solid-hover);
+    color: var(--on-solid);
+  }
+}
+
+/* --- Field -------------------------------------------------------------- */
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-icon);
+  min-height: var(--control);
+  padding: 0 var(--s-12);
+  border-radius: var(--control-radius);
+  background: var(--fill);
+  color: var(--ink-1);
+  transition: background-color var(--dur-press) var(--ease-standard);
+}
+
+.field:focus-within {
+  background: var(--fill-hover);
+  box-shadow: inset 0 0 0 1.5px var(--ink-4);
+}
+
+.field > input,
+.field > textarea {
+  flex: 1;
+  align-self: stretch;
+  font-size: var(--text-body);
+  line-height: var(--line-body);
+}
+
+.field > textarea {
+  padding: 10px 0;
+  resize: none;
+}
+
+.field-icon {
+  color: var(--ink-3);
+}
+
+.field-action {
+  margin-right: calc(var(--s-8) * -1);
+}
+
+.field[data-state="error"] {
+  background: var(--negative-bg);
+}
+
+/* A field with a send button: the two sit side by side. The button is never
+ * a filled shape inside the field's fill. */
+.field.ask-reply {
+  gap: var(--s-8);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.field.ask-reply > input {
+  align-self: auto;
+  min-width: 0;
+  height: var(--control);
+  padding: 0 var(--s-16);
+  border-radius: var(--control-radius);
+  background: var(--fill);
+  transition: background-color var(--dur-press) var(--ease-standard);
+}
+
+.field.ask-reply > input:focus {
+  background: var(--fill-hover);
+  box-shadow: inset 0 0 0 1.5px var(--ink-4);
+}
+
+.field.ask-reply > .field-action {
+  width: var(--control);
+  height: var(--control);
+  margin: 0;
+  border-radius: var(--radius-full);
+}
+
+/* --- Chip: one short answer among a few --------------------------------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-icon);
+  height: var(--control-sm);
+  padding: 0 var(--s-12);
+  border-radius: var(--control-sm-radius);
+  background: var(--fill);
+  color: var(--ink-1);
+  font-size: var(--size-14);
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-quick) var(--ease-standard),
+    color var(--dur-quick) var(--ease-standard),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+/* --- Choice: an answer that needs a second line ------------------------- */
+
+.choices {
+  display: grid;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--gap-item);
+  align-items: center;
+  width: 100%;
+  padding: var(--s-12) 0;
+  text-align: left;
+  position: relative;
+}
+
+.choice + .choice::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--hair);
+}
+
+/* A choice is a step under the question it answers: regular weight, and its
+ * second line quieter still. */
+.choice-title {
+  grid-column: 1;
+  font-weight: 400;
+  color: var(--ink-1);
+}
+
+.choice-line {
+  grid-column: 1;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-3);
+}
+
+/* The mark: an empty ring, a filled one with a check when picked. */
+.choice-mark {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1.5px var(--ink-4);
+  color: transparent;
+  transition:
+    background-color var(--dur-quick) var(--ease-standard),
+    box-shadow var(--dur-quick) var(--ease-standard),
+    color var(--dur-quick) var(--ease-standard);
+}
+
+.choice[aria-pressed="true"] .choice-mark {
+  background: var(--solid);
+  box-shadow: none;
+  color: var(--on-solid);
+}
+
+.choice-mark .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.25;
+}
+
+/* A choice with a picture: two across, the label under it. */
+.choice-pictures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-12);
+}
+
+.choice-picture {
+  position: relative;
+  display: grid;
+  gap: var(--s-8);
+  text-align: left;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* The quiet fill is the picture's place while it loads, or while the Mac
+ * can't be reached: an empty place still reads as a picture to come. */
+.choice-picture img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-12);
+  background: var(--fill);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color var(--dur-quick) var(--ease-standard);
+}
+
+/* The ring sits inside the picture, so nothing around it can clip it; the
+ * mark in the corner says "picked" on a picture too pale to show the ring. */
+.choice-picture > .choice-mark {
+  position: absolute;
+  top: var(--s-8);
+  right: var(--s-8);
+  opacity: 0;
+  background: var(--solid);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  color: var(--on-solid);
+  transition: opacity var(--dur-quick) var(--ease-standard);
+}
+
+.choice-picture[aria-pressed="true"] {
+  color: var(--ink-1);
+}
+
+.choice-picture[aria-pressed="true"] img {
+  outline-color: var(--solid);
+}
+
+.choice-picture[aria-pressed="true"] > .choice-mark {
+  opacity: 1;
+}
+
+/* --- Switch ------------------------------------------------------------- */
+
+.switch {
+  --switch-w: 48px;
+  --switch-h: 28px;
+  position: relative;
+  flex: none;
+  width: var(--switch-w);
+  height: var(--switch-h);
+  border-radius: var(--radius-full);
+  background: var(--track);
+  transition: background-color var(--dur-quick) var(--ease-standard);
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(var(--switch-h) - 6px);
+  height: calc(var(--switch-h) - 6px);
+  border-radius: var(--radius-full);
+  background: var(--ink-2);
+  transition:
+    transform var(--dur-quick) var(--ease-spring),
+    background-color var(--dur-quick) var(--ease-standard);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--solid);
+}
+
+.switch[aria-checked="true"]::before {
+  transform: translateX(calc(var(--switch-w) - var(--switch-h)));
+  background: var(--on-solid);
+}
+
+.switch:disabled {
+  opacity: 0.4;
+}
+
+/* --- Segments: one of a few, all visible -------------------------------- */
+
+.segments {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: var(--control-radius);
+  background: var(--fill);
+}
+
+.segments > button {
+  height: calc(var(--control) - 6px);
+  padding: 0 var(--s-12);
+  border-radius: calc(var(--control-radius) - 3px);
+  color: var(--ink-2);
+  font-size: var(--size-14);
+  font-weight: 500;
+  text-align: center;
+  transition:
+    background-color var(--dur-quick) var(--ease-standard),
+    color var(--dur-quick) var(--ease-standard);
+}
+
+.segments > button[aria-pressed="true"] {
+  background: var(--fill-press);
+  color: var(--ink-1);
+}
+
+/* --- Count -------------------------------------------------------------- */
+
+/* White means waiting on you. Grey is only a number. */
+.count {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--size-12);
+  line-height: 1;
+  font-weight: 500;
+}
+
+.count[data-tone="solid"] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+/* --- State word: a shape and a word, color last ------------------------- */
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-weight: 500;
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+
+.state-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.state[data-tone="positive"] {
+  color: var(--positive);
+}
+
+.state[data-tone="warning"] {
+  color: var(--warning);
+}
+
+.state[data-tone="negative"] {
+  color: var(--negative);
+}
+
+.state[data-tone="info"] {
+  color: var(--info);
+}
+
+.state[data-tone="quiet"] {
+  color: var(--ink-3);
+}
+
+/* Working: three bars that rise and fall in turn. No word needed. */
+.working {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--positive);
+}
+
+.working > i {
+  --lo: 0.32;
+  --hi: 0.58;
+  flex: 1;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.5);
+  animation: bars 1000ms var(--ease-standard) infinite;
+}
+
+/* The middle bar is always the tallest and each bar keeps its own time, so
+ * in any frame the mark is a peak, like sound levels, and never a rising
+ * staircase (that reads as signal strength). At rest it holds that shape. */
+.working > i:nth-child(2) {
+  --lo: 0.8;
+  --hi: 1;
+  transform: scaleY(1);
+  animation-duration: 1300ms;
+  animation-delay: -400ms;
+}
+
+.working > i:nth-child(3) {
+  --lo: 0.3;
+  --hi: 0.54;
+  transform: scaleY(0.42);
+  animation-duration: 800ms;
+  animation-delay: -150ms;
+}
+
+/* --- Section, list, row ------------------------------------------------- */
+
+.section + .section {
+  margin-top: var(--gap-section);
+}
+
+.section[data-gap="group"],
+.section + .section[data-gap="group"] {
+  margin-top: var(--gap-group);
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: 28px;
+  margin-bottom: var(--gap-label);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.section-label + .list {
+  margin-top: calc(var(--gap-label) * -1);
+}
+
+.section-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.section-action {
+  margin-left: auto;
+}
+
+/* A row is wider than its text by --row-bleed on each side, and the list
+ * pulls back by the same, so the text keeps the page's edge while the band
+ * that answers a finger or marks the open row has room to round its corners.
+ * Nothing reaches outside the row's own box, so far rows can skip painting. */
+.list {
+  --row-bleed: var(--s-12);
+  display: grid;
+  margin-right: calc(var(--row-bleed) * -1);
+  margin-left: calc(var(--row-bleed) * -1);
+}
+
+.row {
+  --row-inset: 0px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-item);
+  width: 100%;
+  min-height: var(--row-min);
+  padding: var(--row-pad) var(--row-bleed);
+  border-radius: var(--radius-12);
+  text-align: left;
+}
+
+/* The hairline starts where the text starts, not under the lead. */
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--row-bleed);
+  left: calc(var(--row-bleed) + var(--row-inset));
+  height: 1px;
+  background: var(--hair);
+  transition: opacity var(--dur-press) var(--ease-standard);
+}
+
+.list[data-lead] > .row {
+  --row-inset: calc(var(--lead, 36px) + var(--gap-item));
+}
+
+.row-lead {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--lead, 36px);
+  height: var(--lead, 36px);
+  color: var(--ink-2);
+}
+
+/* A picture of the file in a row's lead, or its ending where it has none. */
+.row-lead[data-tile="ending"] {
+  border-radius: var(--radius-8);
+  background: var(--fill);
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  font-weight: 500;
+}
+
+.row-lead[data-tile="picture"] > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-8);
+  background: var(--fill);
+}
+
+/* The round mark of a choice, at the end of a row that can be picked. */
+.row > .choice-mark {
+  flex: none;
+}
+
+:is(.row, .row-pick)[aria-pressed="true"] > .choice-mark {
+  background: var(--solid);
+  box-shadow: none;
+  color: var(--on-solid);
+}
+
+/* A row with two things to press: its name opens it, its mark picks it. The
+ * mark takes a thumb's width, and stands where the other rows have theirs. */
+.row-open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-item);
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+}
+
+.row-pick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -11px;
+}
+
+.row-pick > .choice-mark {
+  grid-area: 1 / 1;
+}
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.row-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  min-width: 0;
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.row-title > :is(.truncate, .clamp-3) {
+  flex: 0 1 auto;
+}
+
+/* A key's name beside the words stays whole: when the two don't fit one
+ * line it takes the next, and never breaks while there is a line to take. */
+.row-title:has(> .key) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.row-title > .key {
+  flex: none;
+  max-width: 100%;
+}
+
+.row-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-2);
+}
+
+/* A whole sentence as the row's text (a notice, a decision). */
+.row-text {
+  color: var(--ink-1);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* A line under the title that may run to a second line. */
+.row-line.row-wrap {
+  display: block;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.row-title {
+  overflow-wrap: anywhere;
+}
+
+.row-meta {
+  flex: none;
+  align-self: flex-start;
+  padding-top: 3px;
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.row-title > .row-meta {
+  align-self: auto;
+  margin-left: auto;
+  padding-top: 0;
+  font-weight: 400;
+}
+
+.row-action {
+  flex: none;
+}
+
+.row-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-4);
+}
+
+.row[data-state="quiet"] .row-title {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.row[data-state="quiet"] .row-line {
+  color: var(--ink-3);
+}
+
+/* A tappable row answers the finger with a soft band. */
+button.row,
+a.row {
+  transition: background-color var(--dur-press) var(--ease-standard);
+}
+
+button.row:active,
+a.row:active {
+  background: var(--fill);
+}
+
+/* The band replaces the hairlines it touches. */
+button.row:active::before,
+button.row:active + .row::before,
+a.row:active::before,
+a.row:active + .row::before {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  button.row:hover,
+  a.row:hover {
+    background: var(--fill);
+  }
+
+  button.row:hover::before,
+  button.row:hover + .row::before,
+  a.row:hover::before,
+  a.row:hover + .row::before {
+    opacity: 0;
+  }
+}
+
+/* The open row, where a list sits beside what it opens. */
+@media (min-width: 900px) {
+  .row[aria-current="true"] {
+    background: var(--fill-hover);
+  }
+
+  .row[aria-current="true"]::before,
+  .row[aria-current="true"] + .row::before {
+    opacity: 0;
+  }
+}
+
+/* A plain pair: a name on the left, its value on the right. */
+.pair {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-item);
+  min-height: 0;
+}
+
+.pair-value {
+  color: var(--ink-2);
+  text-align: right;
+}
+
+/* --- Meter: what is left, like a battery -------------------------------- */
+
+.meter {
+  display: grid;
+  gap: var(--s-8);
+}
+
+.meter + .meter {
+  margin-top: var(--row-pad);
+}
+
+/* One line: what it measures, its state if it has one, when it comes back,
+ * and how much is left at the right edge, where every meter's number lines up. */
+.meter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-8);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+}
+
+.meter-name {
+  color: var(--ink-2);
+}
+
+.meter-head > .state {
+  align-self: center;
+}
+
+.meter-reset {
+  display: inline-flex;
+  gap: 0.3em;
+  color: var(--ink-3);
+  font-size: var(--size-12);
+  white-space: nowrap;
+}
+
+.meter-value {
+  margin-left: auto;
+  color: var(--ink-1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.meter-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--track);
+  overflow: hidden;
+}
+
+/* The fill is a full-length bar slid left, so only transform ever animates. */
+.meter-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--ink-1);
+  transform: translateX(calc(var(--left, 100%) - 100%));
+  transition:
+    transform var(--dur-move) var(--ease-out),
+    background-color var(--dur-quick) var(--ease-standard);
+}
+
+.meter[data-tone="warning"] .meter-fill {
+  background: var(--warning);
+}
+
+.meter[data-tone="negative"] .meter-fill {
+  background: var(--negative);
+}
+
+.meter[data-state="unknown"] .meter-value {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* --- Surface: the one container level ----------------------------------- */
+
+.surface {
+  padding: var(--s-16);
+  border-radius: var(--radius-16);
+  background: var(--surface);
+}
+
+.surface + .surface {
+  margin-top: var(--s-12);
+}
+
+/* --- Disclosure --------------------------------------------------------- */
+
+.disclosure-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  min-height: var(--control);
+  color: var(--ink-3);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-weight: 500;
+  text-align: left;
+}
+
+.disclosure-chevron {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  flex: none;
+  color: var(--ink-3);
+  transition: transform var(--dur-move) var(--ease-out);
+}
+
+.disclosure[data-open] > .disclosure-head .disclosure-chevron {
+  transform: rotate(90deg);
+}
+
+.disclosure-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-move) var(--ease-out),
+    opacity var(--dur-quick) var(--ease-standard);
+}
+
+.disclosure-body > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.disclosure[data-open] > .disclosure-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* --- Sheet -------------------------------------------------------------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-move) var(--ease-standard);
+}
+
+.sheet-backdrop[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--safe-top) - var(--s-24));
+  padding: 0 var(--gutter) calc(var(--s-20) + var(--safe-bottom));
+  border-radius: var(--radius-24) var(--radius-24) 0 0;
+  background: var(--sheet);
+  box-shadow: var(--shadow-pop);
+  transform: translateY(100%);
+  transition: transform calc(var(--dur-sheet) * var(--exit)) var(--ease-in);
+  will-change: transform;
+}
+
+/* It travels most of the screen, so it must not overshoot: on that distance
+ * a spring curve lifts the sheet 80 px past its place and off the bottom edge. */
+.sheet[data-open] {
+  transform: translateY(0);
+  transition: transform var(--dur-sheet) var(--ease-sheet);
+}
+
+/* The top of a sheet is its handle: a finger there pulls it down, so the
+ * page behind must not scroll instead. */
+.sheet-top {
+  flex: none;
+  touch-action: none;
+}
+
+.sheet-grab {
+  flex: none;
+  width: 36px;
+  height: 4px;
+  margin: var(--s-8) auto var(--s-16);
+  border-radius: var(--radius-full);
+  background: var(--ink-4);
+}
+
+.sheet-title {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: var(--size-20);
+  line-height: var(--line-20);
+  letter-spacing: var(--track-head);
+  text-wrap: balance;
+}
+
+.sheet-line {
+  margin-top: var(--s-4);
+  color: var(--ink-2);
+}
+
+/* The body scrolls, and a scroller clips: it is wider than its text by a
+ * row's bleed on each side, so a row's band keeps its rounded corners. */
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  margin: var(--s-20) calc(var(--s-12) * -1) 0;
+  padding: 0 var(--s-12);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet-actions {
+  display: grid;
+  gap: var(--s-8);
+  margin-top: var(--s-24);
+}
+
+/* What belongs to the button and not to the list: it stays while that scrolls. */
+.sheet-foot {
+  flex: none;
+  display: grid;
+  justify-items: start;
+  gap: var(--s-12);
+  margin-top: var(--s-12);
+}
+
+.sheet-foot > .field {
+  width: 100%;
+}
+
+.sheet-foot > .sheet-error {
+  margin-top: 0;
+}
+
+.sheet-foot + .sheet-actions {
+  margin-top: var(--s-12);
+}
+
+/* Vault's words, exactly as signed: every character, in order, line breaks
+ * kept. Split at those breaks (.signed-line), the first line is the sentence
+ * and the lines under it are its facts, quieter; a line that starts with a
+ * bullet (data-fact) hangs, so its second line starts under its first word. */
+.signed {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-1);
+}
+
+.signed:has(> .signed-line) {
+  display: grid;
+  gap: var(--s-4);
+  white-space: normal;
+}
+
+.signed-line {
+  text-wrap: pretty;
+}
+
+.signed-line + .signed-line {
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-2);
+}
+
+.signed-line:first-child + .signed-line {
+  margin-top: var(--s-4);
+}
+
+.signed-line[data-fact] {
+  padding-left: 0.8em;
+  text-indent: -0.8em;
+}
+
+/* What went wrong, said inside the sheet, above its buttons. */
+.sheet-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-8);
+  margin-top: var(--s-16);
+  color: var(--negative);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+}
+
+.sheet-error > .state-mark {
+  margin-top: 2px;
+}
+
+/* A label over one control, in a sheet. */
+.sheet-pick,
+.form-row {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+}
+
+.sheet-pick > .section-label,
+.form-row > .section-label {
+  min-height: 0;
+  margin-bottom: 0;
+  font-weight: 400;
+}
+
+.sheet-pick > .picker {
+  max-width: 100%;
+}
+
+.sheet-pick + .choices,
+.sheet-pick + .list {
+  margin-top: var(--s-16);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-20);
+}
+
+.form-row > .field {
+  width: 100%;
+}
+
+.form-row > .field > textarea {
+  min-height: 96px;
+}
+
+.form-note {
+  color: var(--warning);
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+}
+
+@media (min-width: 900px) {
+  .sheet {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(440px, calc(100vw - var(--s-48)));
+    max-height: min(640px, calc(100dvh - var(--s-64)));
+    padding: var(--s-24);
+    border-radius: var(--radius-24);
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + var(--rise))) scale(0.98);
+    pointer-events: none;
+    transition:
+      transform calc(var(--dur-move) * var(--exit)) var(--ease-in),
+      opacity calc(var(--dur-move) * var(--exit)) var(--ease-in);
+  }
+
+  .sheet[data-open] {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+    transition:
+      transform var(--dur-move) var(--ease-out),
+      opacity var(--dur-quick) var(--ease-out);
+  }
+
+  .sheet-grab {
+    display: none;
+  }
+
+  .sheet-actions {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: end;
+    direction: rtl; /* the main action sits on the right, first in the markup */
+  }
+
+  .sheet-actions > * {
+    direction: ltr;
+    width: auto;
+  }
+}
+
+/* --- Menu --------------------------------------------------------------- */
+
+.menu {
+  position: absolute;
+  z-index: 30;
+  min-width: 200px;
+  padding: var(--s-4);
+  border-radius: var(--radius-16);
+  background: var(--sheet);
+  box-shadow: var(--shadow-pop);
+  transform-origin: top right;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-icon);
+  width: 100%;
+  height: var(--control);
+  padding: 0 var(--s-12);
+  border-radius: var(--radius-12);
+  color: var(--ink-1);
+  font-weight: 500;
+}
+
+.menu-item:active {
+  background: var(--fill-press);
+}
+
+.menu-item[data-tone="negative"] {
+  color: var(--negative);
+}
+
+.menu-item .icon {
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .menu-item:hover {
+    background: var(--fill);
+  }
+}
+
+/* --- Toast -------------------------------------------------------------- */
+
+/* On a phone a toast has the head's left place, where the tab's name is: it
+ * says what just happened and stops short of the icons at the row's other
+ * end. The name steps out for that moment, so nothing shows half covered. A
+ * toast is one line, as tall as the head's row: it never reaches the
+ * statement under it. Its words are written to fit, news first; the ellipsis
+ * is only the net under a long name. */
+.toasts {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--s-4));
+  right: calc(88px + var(--s-12)); /* up to the head's two actions */
+  left: var(--s-12);
+  z-index: 60;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--s-8);
+  pointer-events: none;
+}
+
+/* The two places a toast is written into are one place on the page, no wider
+ * than the row gives. If both hold one, the Deck's own is shown. */
+.toasts > :is(#toasts, #toast-root) {
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#toasts:has(.toast) ~ #toast-root {
+  display: none;
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-icon);
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: calc((var(--control) - var(--line-14)) / 2) var(--s-16);
+  border-radius: var(--radius-16);
+  background: var(--sheet);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink-1);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-weight: 500;
+  pointer-events: auto;
+}
+
+.toast > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Words written straight into a toast, with no part around them, end the
+ * same way. */
+.toast:not(:has(> span)) {
+  display: inline-block;
+  vertical-align: top;
+  text-overflow: ellipsis;
+}
+
+/* A page needs his tap, said from any tab: a card he can press. Two lines,
+ * what and why, and an arrow. It is part of the page, not a toast: it stands
+ * at the tab bar's level, so a conversation and a sheet cover it as they
+ * cover the tab bar, and no rule has to move it or hide it out of their way.
+ * Only the card takes a press, never the room around it. */
+#tap-cards {
+  z-index: 21;
+  display: grid;
+  justify-items: start;
+  gap: var(--s-8);
+  width: 100%;
+  pointer-events: none;
+}
+
+/* On the One Tap tab he is on the page the card points at: it is never drawn
+ * there, whoever wrote it. */
+.app[data-view="onetap"] ~ #tap-cards {
+  display: none;
+}
+
+.tap-card {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-item);
+  width: min(100%, 400px);
+  padding: 10px var(--s-12) 10px var(--s-16);
+  border-radius: var(--radius-16);
+  background: var(--sheet);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink-1);
+  text-align: left;
+  text-decoration: none;
+  pointer-events: auto;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.tap-card:active {
+  transform: scale(0.98);
+}
+
+.tap-card > div {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.tap-card strong,
+.tap-card > div > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tap-card strong {
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-weight: 500;
+}
+
+.tap-card > div > span {
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  color: var(--ink-2);
+}
+
+.tap-card > span {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.toast[data-tone="positive"] .state-mark {
+  color: var(--positive);
+}
+
+.toast[data-tone="warning"] .state-mark {
+  color: var(--warning);
+}
+
+.toast[data-tone="negative"] .state-mark {
+  color: var(--negative);
+}
+
+@media (max-width: 899.98px) {
+  :root:has(.toasts .toast) .page-head > .page-name,
+  :root:has(.toasts .toast) .page-head + .conn,
+  :root:has(.toasts .toast) .talk-head > :is(.crew, .talk-who) {
+    visibility: hidden;
+  }
+
+  /* In a conversation the head starts with the way back: the toast starts
+   * after it. */
+  :root:has(.talk[data-open]) .toasts {
+    left: calc(var(--s-4) + 44px + var(--s-4));
+  }
+
+  /* The card that says a page needs his tap stays as long as the page waits,
+   * so it has a place that covers no control: docked on the tab bar, beside
+   * the tab it opens. The list fades out above it, so no cut line shows
+   * around it. A conversation covers it with the tab bar and carries its own
+   * under its head (.talk-cards). */
+  #tap-cards {
+    position: fixed;
+    right: 0;
+    bottom: calc(var(--tabbar) + var(--safe-bottom));
+    left: 0;
+    width: auto;
+    padding: var(--s-32) var(--s-12) var(--s-8);
+    background: linear-gradient(transparent, var(--canvas) var(--s-32));
+    justify-items: center;
+  }
+}
+
+/* On a desk a toast stands in the sidebar, over the connection line: what
+ * just happened, next to how things stand. Nothing scrolls there, so it never
+ * lies over a word, and with nothing under it to reach it may run to a second
+ * line: on a desk every sentence is read whole. */
+@media (min-width: 900px) {
+  .toasts {
+    top: auto;
+    right: auto;
+    bottom: calc(var(--s-16) + (2 * 32px + 2px) + var(--s-8)); /* over the sidebar's foot */
+    left: var(--s-12);
+    width: calc(var(--sidebar) - var(--s-24));
+  }
+
+  /* Its mark stands in the sidebar's column of icons and its words start
+   * where "Settings" starts under it. */
+  .toast,
+  .toast:not(:has(> span)) {
+    align-items: flex-start;
+    gap: 11px;
+    padding-right: var(--s-12);
+    padding-left: 9px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    /* Balanced, so a short sentence breaks before its name and not inside it. */
+    text-wrap: balance;
+  }
+
+  .toast > .state-mark {
+    margin-top: calc((var(--line-14) - 16px) / 2);
+  }
+
+  /* The card belongs to the sidebar: under the four tabs, next to the One Tap
+   * row it opens, where it lies over nothing for the minutes it stays. It is
+   * part of the sidebar, so it is a fill, not a floating thing with a shadow,
+   * and its reason wraps in the narrow column. Its top is the sidebar's own
+   * sum: padding, the brand and its gap, four rows and their gaps, one gap. */
+  #tap-cards {
+    position: fixed;
+    top: calc(var(--s-20) + 32px + var(--s-24) + (4 * 32px + 3 * 2px) + var(--s-16));
+    left: var(--s-12);
+    width: calc(var(--sidebar) - var(--s-24));
+  }
+
+  .tap-card {
+    align-items: flex-start;
+    gap: var(--s-8);
+    width: 100%;
+    padding: var(--s-8) var(--s-8) 10px var(--s-12);
+    border-radius: var(--radius-12);
+    background: var(--fill);
+    box-shadow: none;
+    transition: background-color var(--dur-press) var(--ease-standard);
+  }
+
+  .tap-card:hover {
+    background: var(--fill-hover);
+  }
+
+  .tap-card:active {
+    transform: none;
+    background: var(--fill-press);
+  }
+
+  .tap-card > div {
+    gap: 2px;
+  }
+
+  .tap-card > div > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tap-card > span {
+    margin-top: 2px;
+  }
+}
+
+/* --- Connection line ---------------------------------------------------- */
+
+.conn {
+  display: none;
+  align-items: center;
+  gap: var(--gap-icon);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.conn[data-state="reconnecting"],
+.conn[data-state="offline"] {
+  display: flex;
+}
+
+.conn[data-state="offline"] {
+  color: var(--warning);
+}
+
+/* --- Skeleton: the content's shape while it loads ----------------------- */
+
+.skel {
+  display: block;
+  width: var(--w, 100%);
+  max-width: 100%;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  animation: breathe 1400ms var(--ease-standard) infinite;
+}
+
+.skel + .skel {
+  margin-top: var(--s-8);
+}
+
+.skel[data-size="title"] {
+  height: 24px;
+}
+
+.skel[data-size="lead"] {
+  width: 36px;
+  height: 36px;
+}
+
+/* --- Crew: the character, bare on the canvas ---------------------------- */
+
+.crew {
+  display: block;
+  flex: none;
+  width: var(--lead, 36px);
+  height: var(--lead, 36px);
+}
+
+.crew > canvas,
+.crew > img,
+.crew > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Touch areas --------------------------------------------------------- */
+
+/* Under a finger every control answers on at least 44 by 44, whatever size it
+ * is drawn. The extra is an invisible ::after around it. */
+@media (pointer: coarse) {
+  .btn,
+  .chip,
+  .switch,
+  .steps,
+  .icon-btn,
+  .segments > button {
+    position: relative;
+  }
+
+  .btn::after,
+  .chip::after,
+  .switch::after,
+  .steps::after,
+  .icon-btn::after,
+  .segments > button::after {
+    content: "";
+    position: absolute;
+    top: min(0px, calc((100% - 44px) / 2));
+    bottom: min(0px, calc((100% - 44px) / 2));
+    left: min(0px, calc((100% - 44px) / 2));
+    right: min(0px, calc((100% - 44px) / 2));
+  }
+}

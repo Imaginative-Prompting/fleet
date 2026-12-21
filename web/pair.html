@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  Add a phone: shown on the Mac, already signed in. The daemon sends this file.
+  It fills three markers, each written once below in double braces:
+    qr        the code, as the SVG it draws
+    link      the same link as text, HTML-escaped. It is never printed: the button copies it.
+    warning   nothing, or the word network (the Mac's private network is off, so the phone could not reach it)
+  Every word is here, not in the daemon.
+-->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Add a phone · Fleet Deck</title>
+  <script>
+    // Before the first paint: the look chosen in the Deck. This page is only ever shown signed in.
+    (function () {
+      var theme = "dark";
+      try { theme = localStorage.getItem("fleet.theme.v2") || "dark"; } catch (e) {}
+      if (theme === "system") theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      if (theme === "light" || theme === "paper" || theme === "linen") {
+        document.documentElement.dataset.theme = "light";
+        document.querySelector('meta[name="theme-color"]').content = "#fdfdfc";
+      }
+    })();
+  </script>
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/ds/tokens.css">
+  <link rel="stylesheet" href="/ds/base.css">
+  <link rel="stylesheet" href="/ds/parts.css">
+  <link rel="stylesheet" href="/ds/shell.css">
+</head>
+<body>
+  <main class="gate gate-pair" data-warning="{{warning}}">
+    <div class="gate-brand"><img src="/icon.svg" alt="" width="20" height="20">Fleet Deck</div>
+
+    <div class="gate-split">
+      <div class="gate-text">
+        <h1 class="page-title">Add your phone.</h1>
+
+        <ol class="gate-steps">
+          <li>Turn on Tailscale on the phone.</li>
+          <li>Point its camera at the code and open the link.</li>
+          <li>In Safari, tap Share, then Add to Home Screen.</li>
+        </ol>
+
+        <p class="gate-note state" data-tone="warning" data-for="network" role="alert">
+          <svg class="icon state-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 19.5H3Z"/><path d="M12 10v4.25"/><path d="M12 17v.25"/></svg>
+          <span>Tailscale is off on this Mac. Turn it on, then reload this page.</span>
+        </p>
+
+        <div class="gate-actions">
+          <button class="btn" type="button" id="copy-link" data-link="{{link}}" data-done="Copied">Copy the link</button>
+          <a class="btn" data-kind="ghost" href="/">Open Fleet Deck</a>
+        </div>
+
+        <p class="gate-tip">The code signs a device in. Show it only to your own phone.</p>
+      </div>
+
+      <div class="gate-code" role="img" aria-label="The code to scan">{{qr}}</div>
+    </div>
+  </main>
+
+  <script>
+    // The link is copied, never shown. Without JavaScript the code still scans.
+    (() => {
+      const b = document.getElementById("copy-link");
+      const label = b.textContent;
+      let back = 0;
+      b.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset.link);
+          b.textContent = b.dataset.done;
+          clearTimeout(back);
+          back = setTimeout(() => { b.textContent = label; }, 1600);
+        } catch {
+          b.hidden = true; // no clipboard here: the code is the way in
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+/* Fleet Deck design system: the shell. Tab bar on a phone, sidebar on a desk,
+ * and the page every tab is laid out on. */
+
+.app {
+  min-height: 100dvh;
+}
+
+/* Nothing ever scrolls the page sideways: one long unbroken word would
+ * otherwise widen the whole phone layout, sheets included. */
+body {
+  overflow-x: clip;
+}
+
+/* A sheet is open: the page behind it holds still. */
+html[data-locked],
+html[data-locked] body {
+  overflow: hidden;
+}
+
+.sidebar {
+  display: none;
+}
+
+/* --- Page --------------------------------------------------------------- */
+
+/* A page enters with a short sideways slide. Clipped here, that slide can
+ * never make the screen wider than itself: on a phone that zoomed the whole
+ * page out for a moment and dropped the tab bar below the edge. */
+.pane {
+  position: relative; /* a tab that isn't showing is laid out in the same place, as wide as it will show */
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + var(--s-4)) calc(var(--gutter) + var(--safe-right))
+    calc(var(--tabbar) + var(--safe-bottom) + var(--s-48)) calc(var(--gutter) + var(--safe-left));
+}
+
+/* The tab's name, quiet, with the gear across from it. */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-right: calc(var(--s-12) * -1); /* the gear's glyph, not its target, meets the edge */
+}
+
+.page-name {
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+}
+
+/* The statement: the answer to the tab's question. */
+.page-title {
+  margin-top: var(--s-12);
+  overflow-wrap: anywhere;
+}
+
+.page-line {
+  margin-top: var(--s-8);
+  color: var(--ink-2);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* Settings says its name once, as the statement. */
+.app[data-view="settings"] .page-name {
+  visibility: hidden;
+}
+
+.page-cta {
+  margin-top: var(--s-20);
+}
+
+/* The statement, its line and its one action are the page's intro. What
+ * follows starts a group's distance below. */
+.page-intro + * {
+  margin-top: var(--gap-group);
+}
+
+/* Connection trouble: one line in the place of the tab's name, never a box.
+ * It stands in the head's row and takes no room of its own, so nothing under
+ * it moves when the connection comes and goes. */
+.page-head:has(+ .conn[data-state]) > .page-name {
+  visibility: hidden;
+}
+
+.page-head + .conn {
+  width: fit-content;
+  max-width: calc(100% - 76px); /* clear of the head's two actions */
+  margin-top: calc((44px + var(--line-14)) / -2);
+  padding-bottom: calc((44px - var(--line-14)) / 2);
+}
+
+/* --- Tab bar ------------------------------------------------------------ */
+
+.tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--tabbar) + var(--safe-bottom));
+  padding: 0 calc(var(--s-8) + var(--safe-right)) var(--safe-bottom) calc(var(--s-8) + var(--safe-left));
+  background: var(--veil);
+  /* What scrolls under the bar shows through as light and dark only, never as colour: a picture under it must not tint the bar. */
+  -webkit-backdrop-filter: saturate(0) blur(20px);
+  backdrop-filter: saturate(0) blur(20px);
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+
+/* A veil without its blur lets the list show through the labels. Where the
+ * blur is not drawn, or less transparency was asked for, the bar is solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tabbar {
+    background: var(--canvas);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar {
+    background: var(--canvas);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  color: var(--ink-3);
+  transition: color var(--dur-press) var(--ease-standard);
+}
+
+/* The tab under the finger answers in the same frame: it does not fade in.
+ * Only the one that was left fades down. */
+.tab[aria-current="page"] {
+  color: var(--ink-1);
+  transition: none;
+}
+
+.tab-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.tab:active .tab-icon {
+  transform: scale(0.9);
+}
+
+.tab-icon > .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.tab-label {
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  font-weight: 500;
+}
+
+/* One badge, one shape: a small disc off the icon's top right corner, clear
+ * of its drawing. White when it waits on him, quiet when it only counts. A
+ * mark is the same disc with a small drawing where the number would be. */
+.tab .count,
+.tab .tab-mark {
+  position: absolute;
+  top: -5px;
+  left: calc(100% - 2px);
+}
+
+.tab .count {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+}
+
+.tab-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.tab-mark > svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tab-mark[data-tone="quiet"] {
+  background: var(--fill);
+  color: var(--ink-2);
+}
+
+/* --- Desk: a sidebar and panes ----------------------------------------- */
+
+@media (min-width: 900px) {
+  .app {
+    display: grid;
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  }
+
+  .tabbar {
+    display: none;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: var(--s-20) var(--s-12) var(--s-16);
+    box-shadow: inset -1px 0 0 var(--hair);
+  }
+
+  .side-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+    height: 32px;
+    padding: 0 var(--s-8);
+    margin-bottom: var(--s-24);
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: var(--size-16);
+    letter-spacing: var(--track-head);
+    color: var(--ink-1);
+  }
+
+  .side-brand > img,
+  .side-brand > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .side-nav {
+    display: grid;
+    gap: 2px;
+  }
+
+  .side-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 32px;
+    padding: 0 var(--s-8);
+    border-radius: var(--radius-8);
+    color: var(--ink-2);
+    font-size: var(--size-14);
+    line-height: 1;
+    font-weight: 500;
+    transition:
+      background-color var(--dur-press) var(--ease-standard),
+      color var(--dur-press) var(--ease-standard);
+  }
+
+  .side-item > .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .side-item > .count,
+  .side-item > .tab-mark {
+    margin-left: auto;
+  }
+
+  .side-item > .tab-mark {
+    width: 20px;
+    height: 20px;
+  }
+
+  .side-item > .tab-mark > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .side-item:hover {
+    background: var(--fill);
+    color: var(--ink-1);
+  }
+
+  .side-item[aria-current="page"] {
+    background: var(--fill-hover);
+    color: var(--ink-1);
+  }
+
+  .side-foot {
+    display: grid;
+    gap: 2px;
+    margin-top: auto;
+  }
+
+  .side-conn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    padding: 0 var(--s-8);
+    font-size: var(--size-12);
+    color: var(--ink-3);
+  }
+
+  .side-conn > .dot {
+    width: 6px;
+    height: 6px;
+    margin: 0 6px;
+    border-radius: var(--radius-full);
+    background: var(--positive);
+  }
+
+  .side-conn[data-state="reconnecting"] > .dot,
+  .side-conn[data-state="offline"] > .dot {
+    background: var(--warning);
+    border-radius: 1px;
+  }
+
+  .side-conn[data-state="reconnecting"] {
+    color: var(--ink-2);
+  }
+
+  .side-conn[data-state="offline"] {
+    color: var(--warning);
+  }
+
+  /* On a desk the sidebar says it, so the page keeps its statement on top. */
+  .conn[data-state] {
+    display: none;
+  }
+
+  .page {
+    position: relative;
+    margin: 0;
+    padding: var(--s-32) var(--gutter) var(--s-64);
+  }
+
+  /* On a desk the sidebar names the tab and holds Settings, so the page opens
+   * on the statement and its own actions sit across from it. */
+  .page-head {
+    position: absolute;
+    top: var(--s-32);
+    right: var(--gutter);
+    min-height: 0;
+    margin-right: 0;
+  }
+
+  .page-name,
+  .page-actions > .gear {
+    display: none;
+  }
+
+  .page-title {
+    margin-top: 0;
+    max-width: 560px;
+  }
+
+  .page-line {
+    max-width: 560px;
+  }
+}
+
+/* === The pages before the Deck: sign in, add a phone ==================== */
+
+/* One column on the canvas, nothing boxed: the name, a statement, what to do.
+ * They are whole pages of their own, so they carry the mark themselves. */
+.gate {
+  width: 100%;
+  max-width: calc(400px + (var(--gutter) + var(--safe-left)) + (var(--gutter) + var(--safe-right)));
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + var(--s-24)) calc(var(--gutter) + var(--safe-right))
+    calc(var(--safe-bottom) + var(--s-32)) calc(var(--gutter) + var(--safe-left));
+}
+
+.gate-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  height: 32px;
+  margin-bottom: var(--s-64);
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: var(--size-16);
+  letter-spacing: var(--track-head);
+  color: var(--ink-1);
+}
+
+.gate-brand > img {
+  width: 20px;
+  height: 20px;
+}
+
+.gate .page-title {
+  margin-top: 0;
+}
+
+/* A note is said only when it is true: the page names which, in data-error
+ * or data-warning. Its words wrap; its mark stays on the first line. */
+.gate-note {
+  display: none;
+  align-items: flex-start;
+  margin-top: var(--s-20);
+  white-space: normal;
+  text-wrap: pretty;
+}
+
+.gate-note > .state-mark {
+  margin-top: 2px;
+}
+
+.gate[data-error="code"] .gate-note[data-for="code"],
+.gate[data-error="device"] .gate-note[data-for="device"],
+.gate[data-warning="network"] .gate-note[data-for="network"] {
+  display: flex;
+}
+
+/* The field is as tall as the button under it. */
+.gate-form {
+  display: grid;
+  gap: var(--gap-item);
+  margin-top: var(--gap-group);
+}
+
+.gate-form > .field {
+  min-height: var(--control-lg);
+  padding: 0 var(--s-16);
+}
+
+.gate-steps {
+  display: grid;
+  gap: var(--s-8);
+  margin-top: var(--s-20);
+  color: var(--ink-2);
+  counter-reset: step;
+}
+
+.gate-steps > li {
+  display: flex;
+  gap: var(--s-12);
+  counter-increment: step;
+}
+
+.gate-steps > li::before {
+  content: counter(step);
+  flex: none;
+  width: 1ch;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+  margin-top: var(--gap-group);
+}
+
+.gate-tip {
+  margin-top: var(--s-20);
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+
+/* The name a waiting device is listed under in Settings. Unsaid when it has none. */
+.gate-named > strong {
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.gate-named:has(> strong:empty) {
+  display: none;
+}
+
+/* The code is a picture on white, whatever the theme: a camera reads it. */
+.gate-code {
+  width: min(100%, 280px);
+  aspect-ratio: 1;
+  margin-top: var(--gap-group);
+  border-radius: var(--radius-16);
+  background: #fff;
+  overflow: hidden;
+}
+
+.gate-code > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 900px) {
+  /* The mark sits where the Deck's sidebar will put it, so signing in moves
+   * nothing: the page fills in around it. */
+  /* A button as wide as its words, not the column, where a hand is not what presses it. */
+  .gate-actions > .btn[data-size="lg"] {
+    display: inline-flex;
+    width: auto;
+    min-width: 200px;
+  }
+
+  .gate {
+    padding-top: 24vh;
+  }
+
+  .gate-brand {
+    position: absolute;
+    top: var(--s-20);
+    left: var(--s-20);
+    margin: 0;
+  }
+
+  /* Adding a phone: what to do on the left, the code to scan on the right. */
+  .gate-pair {
+    max-width: calc(760px + var(--gutter) * 2);
+  }
+
+  .gate-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+    gap: var(--s-64);
+  }
+
+  .gate-code {
+    margin-top: 0;
+  }
+}
+
+/* A tab that isn't showing keeps its layout, unpainted, so turning to it only has to show it. */
+@supports (content-visibility: hidden) {
+  #pane > [data-tab][hidden] {
+    display: block !important;
+    position: absolute;
+    inset: 0 0 auto;
+    content-visibility: hidden;
+    z-index: -1; /* under the tab that shows. Not pointer-events: that is inherited, so every turn restyled the whole tab */
+  }
+
+  @media (min-width: 900px) {
+    #pane > .split[hidden] {
+      display: grid !important; /* as it shows: laid out as a block, its list stops scrolling and loses his place */
+    }
+  }
+}

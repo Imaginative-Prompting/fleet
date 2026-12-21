@@ -1,0 +1,73 @@
+name: Bug report
+description: Report a bug in Fleet, Fleet Deck, One Tap, the queue tool, or bundled Vault
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug!
+        **Security issues:** Please do **not** report vulnerabilities here. Use the **Security** tab → **Report a vulnerability** instead.
+        **Privacy:** Never paste real API keys, tokens, emails, Tailscale hostnames/IPs, passkey IDs, or QR codes.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Fleet daemon / CLI (`fleetd/`, `bin/fleet`)
+        - Installer (`./install.sh`)
+        - Fleet Deck UI (`web/`)
+        - One Tap (`127.0.0.1:7401`)
+        - Phone alerts (Web Push)
+        - Bundled Vault (`vault/`)
+        - Local queue tool
+        - SETUP.md / Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of what went wrong and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run '...'
+        2. Open '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include macOS version, chip, Python version, Swift version (if Vault), and which CLIs you use.
+      placeholder: |
+        - macOS: e.g. 26.x (Apple Silicon)
+        - Python: e.g. 3.13 / 3.15
+        - CLIs: Claude Code / Codex / Antigravity
+        - Commit SHA:
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Sanitized `fleet doctor` or error output (optional)
+      description: Redact any usernames, hostnames, emails, or tokens before pasting.
+      render: shell
+
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed any real keys, tokens, emails, Tailscale hostnames, and personal paths from this report.
+          required: true

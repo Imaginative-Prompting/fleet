@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fda-e" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFC27C"/>
+      <stop offset="100%" stop-color="#DB4A1E"/>
+    </linearGradient>
+    <linearGradient id="fda-a" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#84EAFF"/>
+      <stop offset="100%" stop-color="#605BFF"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="76" r="46" fill="none" stroke="#8FB4D6" stroke-width="3" opacity="0.32"/>
+  <path d="M22 76 A42 42 0 0 1 106 76" fill="none" stroke="#8FB4D6" stroke-width="4" stroke-linecap="round" opacity="0.58"/>
+  <path d="M36 96 L32 114 L42 114 L41 94 Z" fill="#FF9548" opacity="0.35"/>
+  <path d="M62 66 L64 110 L66 66 Z" fill="#DCE8FF" opacity="0.45"/>
+  <path d="M92 96 L96 114 L86 114 L87 94 Z" fill="#70D4FF" opacity="0.35"/>
+  <polygon points="40,52 16,92 40,83 52,90" fill="url(#fda-e)"/>
+  <polygon points="88,52 112,92 88,83 76,90" fill="url(#fda-a)"/>
+  <polygon points="64,14 42,70 64,57" fill="#FFFFFF"/>
+  <polygon points="64,14 64,57 86,70" fill="#93AEDB"/>
+</svg>

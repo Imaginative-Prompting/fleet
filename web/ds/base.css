@@ -1,0 +1,258 @@
+/* Fleet Deck design system: base. The page, the reset, the type roles. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  background: var(--canvas);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--canvas);
+  color: var(--ink-1);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--line-body);
+  font-weight: 400;
+  font-synthesis: none;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+input,
+textarea {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  outline: none;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* A field shows its own focus (see .field); the bare input inside it never
+ * draws a second box. */
+:is(.field, .composer-field, .picker) :is(input, textarea, select):focus-visible {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Type roles. A part names its role; nothing sets a size by hand. */
+.page-title,
+.title {
+  font-family: var(--font-head);
+  font-weight: 500;
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+
+.page-title {
+  font-size: var(--size-28);
+  line-height: var(--line-28);
+  letter-spacing: var(--track-title);
+}
+
+.title,
+.page-title[data-size="title"] {
+  font-size: var(--size-20);
+  line-height: var(--line-20);
+  letter-spacing: var(--track-head);
+}
+
+.body {
+  font-size: var(--text-body);
+  line-height: var(--line-body);
+}
+
+.label {
+  font-size: var(--size-14);
+  line-height: var(--line-14);
+}
+
+.caption {
+  font-size: var(--size-12);
+  line-height: var(--line-12);
+  font-weight: 500;
+}
+
+/* A number a person reads (a percentage, a count, a time, a countdown) stays
+ * in the UI face with every digit the same width: columns line up and a
+ * ticking number does not shiver. Mono is not used for these, because a mono
+ * colon or percent sign takes a whole cell and splits the value ("2 : 41"). */
+.num,
+.time,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A name a machine reads (a key, a hash, terminal text) is mono. */
+.key {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 0;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.ink-2 {
+  color: var(--ink-2);
+}
+
+.ink-3 {
+  color: var(--ink-3);
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A sentence that has to be read to be acted on: it wraps, and only past three
+ * lines is it cut. */
+.clamp-3 {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* An icon is drawn on a 24 grid with a 1.75 stroke and takes the current color. */
+.icon {
+  width: var(--icon);
+  height: var(--icon);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon[data-size="sm"] {
+  width: 16px;
+  height: 16px;
+}
+
+.icon[data-size="lg"] {
+  width: 24px;
+  height: 24px;
+}

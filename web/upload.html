@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Send files · Fleet Deck</title>
+  <script>
+    // Before the first paint: the theme and the motion switch, so nothing flashes or moves that shouldn't.
+    (function () {
+      var root = document.documentElement, pick = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      var theme = new URLSearchParams(location.search).get("theme") || pick("fleet.theme.v2") || "dark";
+      if (theme === "system") theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      root.dataset.theme = theme === "light" || theme === "paper" || theme === "linen" ? "light" : "dark";
+      var motion = pick("fleet.motion");
+      root.dataset.motion = motion === "off" || motion === "flat" || (motion !== "on" && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "off" : "on";
+    })();
+  </script>
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/ds/tokens.css">
+  <link rel="stylesheet" href="/ds/base.css">
+  <link rel="stylesheet" href="/ds/parts.css">
+  <link rel="stylesheet" href="/ds/shell.css">
+  <link rel="stylesheet" href="/ds/views.css">
+  <link rel="stylesheet" href="/ds/motion.css">
+  <script type="module" src="/upload.js"></script>
+</head>
+<body>
+  <main id="upload"></main>
+  <noscript>Fleet Deck needs JavaScript.</noscript>
+</body>
+</html>

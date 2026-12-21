@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48B2FF"/>
+      <stop offset="55%" stop-color="#2B84FF"/>
+      <stop offset="100%" stop-color="#1450C8"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 47 C13 24 25 13 38 14 C48 15 54 23 53 33 C52 43 44 48 34 48 C25 48 19 52 10 47 Z"
+        fill="url(#waveGrad)" stroke="#0A1D42" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 26 C26 19 35 17 42 20" fill="none" stroke="#DAF2FF" stroke-width="3.4" stroke-linecap="round" opacity="0.88"/>
+  <ellipse cx="28" cy="32" rx="3.1" ry="4.2" fill="#07122B"/>
+  <ellipse cx="40" cy="32" rx="3.1" ry="4.2" fill="#07122B"/>
+  <circle cx="27" cy="30.5" r="1.15" fill="#FFF"/>
+  <circle cx="39" cy="30.5" r="1.15" fill="#FFF"/>
+</svg>

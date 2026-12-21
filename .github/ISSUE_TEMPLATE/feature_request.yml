@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an improvement to Fleet, Fleet Deck, Vault integration, or documentation
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fleet is built with **zero third-party runtime dependencies** (pure Python 3 stdlib, vanilla ES modules, Swift 6) and a strict **local-first** model (no Fleet cloud or accounts).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the workflow gap or friction you hit while running agent sessions.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should this work from the user's or agent's point of view?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
+      description: Any workarounds or simpler designs you considered.

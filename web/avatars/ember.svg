@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="emberGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFAA62"/>
+      <stop offset="65%" stop-color="#FF9548"/>
+      <stop offset="100%" stop-color="#D64E2A"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 44 C12 10 52 10 52 44 C52 54 44 54 44 48 C44 55 36 55 36 48 C36 55 28 55 28 48 C28 55 20 55 20 48 C20 54 12 54 12 44 Z"
+        fill="url(#emberGrad)" stroke="#4A1608" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M19 25 C22 17 30 15 36 16" fill="none" stroke="#FFE2BC" stroke-width="3.5" stroke-linecap="round" opacity="0.88"/>
+  <ellipse cx="25.5" cy="31" rx="3.2" ry="4.4" fill="#0E0605"/>
+  <ellipse cx="38.5" cy="31" rx="3.2" ry="4.4" fill="#0E0605"/>
+  <circle cx="24.5" cy="29.4" r="1.2" fill="#FFF"/>
+  <circle cx="37.5" cy="29.4" r="1.2" fill="#FFF"/>
+</svg>

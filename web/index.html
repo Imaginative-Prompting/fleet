@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Fleet Deck</title>
+  <meta name="deck-version" content="__BUILD__">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fleet Deck">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <script>
+    // Before the first paint: the theme and the motion switch, so nothing flashes or moves that shouldn't.
+    (function () {
+      var root = document.documentElement, pick = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      var theme = new URLSearchParams(location.search).get("theme") || pick("fleet.theme.v2") || "dark";
+      if (theme === "system") theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      root.dataset.theme = theme === "light" || theme === "paper" || theme === "linen" ? "light" : "dark";
+      var motion = pick("fleet.motion");
+      root.dataset.motion = motion === "off" || motion === "flat" || (motion !== "on" && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "off" : "on";
+    })();
+  </script>
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/ds/tokens.css">
+  <link rel="stylesheet" href="/ds/base.css">
+  <link rel="stylesheet" href="/ds/parts.css">
+  <link rel="stylesheet" href="/ds/shell.css">
+  <link rel="stylesheet" href="/ds/views.css">
+  <link rel="stylesheet" href="/ds/motion.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <aside id="sidebar" class="sidebar" aria-label="Fleet Deck"></aside>
+    <main id="pane" class="pane"></main>
+    <nav id="tabbar" class="tabbar" aria-label="Fleet Deck"></nav>
+  </div>
+  <div id="sheets"></div>
+  <div id="tap-cards" role="status" aria-live="polite" hidden></div>
+  <div class="toasts" role="status" aria-live="polite"><div id="toasts"></div><div id="toast-root"></div></div>
+  <noscript>Fleet Deck needs JavaScript.</noscript>
+</body>
+</html>

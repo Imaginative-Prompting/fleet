@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template LaunchAgent for com.imaginativeprompting.fleetd.
+     Generate a ready-to-use plist for your home and checkout with:
+       python3 tools/launchd/install-fleetd.py -->
+<plist version="1.0">
+<dict>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>com.imaginativeprompting.fleetd</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>FLEETD_CHDIR</key>
+		<string>__REPO_ROOT__</string>
+		<key>FLEET_STATE_DIR</key>
+		<string>__HOME__/.ip-fleet</string>
+		<key>PATH</key>
+		<string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<key>PYTHONPATH</key>
+		<string>__REPO_ROOT__</string>
+	</dict>
+	<key>HardResourceLimits</key>
+	<dict>
+		<key>NumberOfFiles</key>
+		<integer>8192</integer>
+	</dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>com.imaginativeprompting.fleetd</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__HOME__/Applications/Fleetd.app/Contents/MacOS/Fleetd</string>
+		<string>-m</string>
+		<string>fleetd.server</string>
+		<string>7399</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>SoftResourceLimits</key>
+	<dict>
+		<key>NumberOfFiles</key>
+		<integer>8192</integer>
+	</dict>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/.ip-fleet/logs/fleetd.err.log</string>
+	<key>StandardOutPath</key>
+	<string>__HOME__/.ip-fleet/logs/fleetd.out.log</string>
+	<key>WorkingDirectory</key>
+	<string>__HOME__</string>
+</dict>
+</plist>

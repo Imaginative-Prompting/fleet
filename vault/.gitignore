@@ -1,0 +1,7 @@
+.build/
+build/
+scratch/
+*.xcodeproj/
+.swiftpm/
+.DS_Store
+__pycache__/
