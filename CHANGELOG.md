@@ -4,6 +4,16 @@ All notable changes to **Fleet** (including **Fleet Deck**, bundled **Vault**, `
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- **`fleet push setup` works with a real Vault.** The first public version stopped phone alerts: it put a new key in Vault and deleted the local one without installing the job that signs with it. It now keeps the existing key, installs the job, and deletes the local key only after the job's first signature checks out. If a step fails, it puts everything back. If you ran the earlier version, see [how to tell and how to fix it](docs/push-alerts.md#if-you-ran-an-earlier-version-of-fleet-push-setup).
+- Fleet Deck and `fleet doctor` no longer suggest `fleet push setup` when the Mac has no alert keys. Restarting Fleet creates them.
+
+### Added
+- `fleet push setup --local` moves alert signing back to the local key file.
+- `fleet doctor` and `fleet push status` say when Vault refuses the signing job, and how to approve it again.
+
 ## [1.0.0] - 2026-12-20
 
 Initial public open-source release under the [MIT License](LICENSE).

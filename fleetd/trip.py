@@ -587,7 +587,16 @@ def run_doctor(port: int = DEFAULT_PORT) -> dict[str, Any]:
         n_sub = int(wp.get("subscription_count") or 0)
         n_proven = int(wp.get("proven_count") or 0)
         wp_summary = str(wp.get("summary") or f"proven on {n_proven} of {n_sub} {'device' if n_sub == 1 else 'devices'}")
-        if wp.get("all_proven"):
+        if wp.get("signer_status") not in (None, "ok"):
+            checks.append(
+                {
+                    "name": "Web push",
+                    "ok": True,
+                    "severity": "warn",
+                    "detail": f"configured ({wp_summary})",
+                }
+            )
+        elif wp.get("all_proven"):
             checks.append(
                 {
                     "name": "Web push",
@@ -611,7 +620,7 @@ def run_doctor(port: int = DEFAULT_PORT) -> dict[str, Any]:
                 "name": "Web push",
                 "ok": True,
                 "severity": "info",
-                "detail": "not configured yet (auto-created on fleetd start, or run `fleet push setup`)",
+                "detail": "not configured yet (restart Fleet on the Mac to create keys)",
             }
         )
 

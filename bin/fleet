@@ -1605,6 +1605,7 @@ def main() -> int:
             deliver_scheduled_test_alert,
             schedule_test_alert,
             setup_vapid_in_vault,
+            setup_vapid_local,
         )
 
         act = str(a.push_action or "status").strip().lower()
@@ -1625,17 +1626,27 @@ def main() -> int:
             return 2
 
         if act == "setup":
-            res = setup_vapid_in_vault(subject=a.subject or None, register_service=not a.no_service)
+            try:
+                if a.local:
+                    res = setup_vapid_local(subject=a.subject or None)
+                else:
+                    res = setup_vapid_in_vault(subject=a.subject or None, register_service=not a.no_service)
+            except Exception as exc:
+                if a.json:
+                    _print_json({"ok": False, "error": str(exc)})
+                else:
+                    sys.stderr.write(f"fleet push setup failed: {exc}\n")
+                return 1
             if a.json:
                 _print_json(res)
+            elif res.get("waiting_approval"):
+                print(res.get("message") or "Waiting for your Vault approval; run `fleet push setup` again after approving.")
+            elif a.local:
+                print(res.get("message") or "Switched Web Push back to the local 0600 key file.")
             else:
-                print(f"VAPID private key stored in Vault ({res['vault_key']}).")
-                print(f"Public key written to webpush-public.json (subject: {res['subject']}).")
-                if not res.get("service_registered"):
-                    print(
-                        "Approve pinned Vault signer service once: "
-                        "vault service add fleet-webpush --label com.imaginativeprompting.fleet-vapid-signer"
-                    )
+                kept = "existing key pair kept" if res.get("reused_existing_key") else "new key pair created"
+                print(f"VAPID private key stored in Vault ({res['vault_key']}; {kept}).")
+                print(f"LaunchAgent installed and verified ({res.get('plist_path')}).")
             return 0
 
         if act == "test":
@@ -1663,7 +1674,8 @@ def main() -> int:
     p.add_argument("--subject", default=None, help="VAPID subject (https://... or mailto:...)")
     p.add_argument("--delay", type=float, default=None, help="Delay seconds before test alert send (default 60)")
     p.add_argument("--sub-id", default=None, help="Target one enrolled subscription id for `push test`")
-    p.add_argument("--no-service", action="store_true", help="Skip `vault service add` during setup")
+    p.add_argument("--no-service", action="store_true", help="Skip `vault service add` during setup (unsupported in Vault mode)")
+    p.add_argument("--local", action="store_true", help="Return Web Push signing to the local 0600 key file")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=_cmd_push)
 

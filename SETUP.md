@@ -179,10 +179,13 @@ fleet devices list
 1. Have the person open Fleet Deck from the **Home Screen icon** on their iPhone (iOS requires Home Screen PWA mode for Web Push).
 2. Open **Settings → Alerts on this phone**, toggle alerts on, and allow iOS notifications.
 3. Under **Send me a test alert**, tap **Send**, close or lock the iPhone, and **tap the notification** when it arrives (about a minute later). *(Fleet keeps **Delivery to this phone** marked **Not proven** until a real tap records delivery and flips it to **Proven**.)*
-4. *(Optional, if Vault is installed)* Move the VAPID signing key from `~/.ip-fleet/webpush-vapid-private.json` (`0600`) into Vault-only storage:
+4. *(Optional, if Vault is installed)* Keep the key that signs phone alerts in Vault instead of in `~/.ip-fleet/webpush-vapid-private.json` (`0600`). The person types this in Terminal themselves; Fleet refuses it from an agent:
    ```sh
    fleet push setup
    ```
+   The person approves it in Vault. The command waits up to 5 minutes for that, then finishes by itself. If it says *not approved within 5 minutes*, run it again. It's done when it prints *LaunchAgent installed and verified*. The phones don't have to do anything, and alerts keep working with the local key until then.
+   - **Every step, and the way back:** [Store the key in Vault](docs/push-alerts.md#store-the-key-in-vault-optional).
+   - **Was `fleet push setup` run with an earlier version of Fleet?** It stopped phone alerts. [Here's how to tell and how to fix it](docs/push-alerts.md#if-you-ran-an-earlier-version-of-fleet-push-setup).
 
 **Prove it (run and show the person):**
 
@@ -227,7 +230,7 @@ If `./install.sh` built Vault, it is already installed at `~/Applications/Vault.
 vault status --json
 ```
 
-> **Mark Proven only when:** `vault status --json` exits `0` and prints JSON with `"ok": true` and a `"data"` object containing `"version"`, `"keys"`, `"projects"`, `"pendingApprovals"`, `"frozen": false`, and `"testMode": false` (no `"error"`), and the **Vault** tab in Fleet Deck loads cleanly.
+> **Mark Proven only when:** `vault status --json` exits `0` and prints JSON with `"ok" : true` and a `"data"` object containing `"version"`, `"keys"`, `"projects"`, `"pendingApprovals"`, `"frozen" : false`, and `"testMode" : false` (no `"error"`), and the **Vault** tab in Fleet Deck loads cleanly.
 
 ---
 
@@ -536,7 +539,7 @@ Before finishing, print this exact summary table filled in with real results fro
 | Fleet Deck on iPhone + Face ID | Proven / Skipped | `fleet https status` (`"https_active": true`), `fleet devices list` (`"enrolled"`), **Settings → Face ID** confirmed by person |
 | Phone push alerts | Proven / Skipped | `fleet push status` (`configured=True \| proven=True` after real tap) |
 | One Tap browser checkpoints | Proven / Skipped | `launchctl print` + `nc -z 127.0.0.1 7401`, `fleet browser status` (`"running": true`, `"mode": "hidden"`), test tap → **Done** |
-| Bundled Vault | Proven / Skipped | `vault status --json` (`"ok": true`, `"frozen": false`, `"testMode": false`), **Vault** tab loaded |
+| Bundled Vault | Proven / Skipped | `vault status --json` (`"ok" : true`, `"frozen" : false`, `"testMode" : false`), **Vault** tab loaded |
 | Chief of Staff (`chief-of-staff`) | Proven | `fleet list` (`[DIR]`, `pty`), wrote initial `STATE.md` |
 | Usage Manager (`fleet-usage`) | Proven / Skipped | `fleet list` (`[WRK]`, `pty`), replied with live `fleet usage` readings |
 | GPU / Heavy-Work Queue (`tools/queue/gpu_queue.py`) | Proven / Skipped | `unittest` `OK`, smoke `QUEUE_PROVEN_OK` / `(exit 0;`, `status` (`HOLDS    nobody`, `queue empty`), `log 5` (`rc=0`) |

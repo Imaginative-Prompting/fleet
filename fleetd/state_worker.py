@@ -88,6 +88,7 @@ from .orphans import sweep_orphaned_seats  # noqa: E402
 from .pins import pin_self, sweep_fleet_pins  # noqa: E402
 from .server import _disk_state_signature, build_state_payload  # noqa: E402
 from .watchdog import _load_cached_usage_accounts, run_watchdog_tick  # noqa: E402
+from .webpush import nonblocking_alert_delivery  # noqa: E402
 
 
 def snapshot_path() -> Path:
@@ -216,11 +217,12 @@ def main(argv: list[str] | None = None) -> int:
             last_orphans_mono = now_m
             try:
                 cached_accts = _load_cached_usage_accounts()
-                ores = sweep_orphaned_seats(
-                    auto_relaunch=orphans_auto_override,
-                    chief_self_heal=chief_heal_override,
-                    accounts=cached_accts,
-                )
+                with nonblocking_alert_delivery():
+                    ores = sweep_orphaned_seats(
+                        auto_relaunch=orphans_auto_override,
+                        chief_self_heal=chief_heal_override,
+                        accounts=cached_accts,
+                    )
                 osig = (
                     bool(ores.get("ok", True)),
                     tuple(ores.get("orphan_seats") or ()),
@@ -286,7 +288,8 @@ def main(argv: list[str] | None = None) -> int:
         if (now_m - last_watchdog_mono) >= 25.0:
             last_watchdog_mono = now_m
             try:
-                run_watchdog_tick()
+                with nonblocking_alert_delivery():
+                    run_watchdog_tick()
             except Exception:
                 pass
 

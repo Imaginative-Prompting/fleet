@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import plistlib
 import stat
 import subprocess
 import sys
@@ -64,6 +65,12 @@ if cmd == "service" and len(argv) >= 3 and argv[1] == "add":
     SVCS_FILE.write_text(json.dumps(svcs))
     print("service added", argv[2])
     sys.exit(0)
+if cmd == "service" and len(argv) >= 3 and argv[1] == "rm":
+    svcs = _load(SVCS_FILE)
+    svcs.pop(argv[2], None)
+    SVCS_FILE.write_text(json.dumps(svcs))
+    print("service removed", argv[2])
+    sys.exit(0)
 if cmd == "run":
     d = _load(KEYS_FILE)
     env = dict(os.environ)
@@ -102,6 +109,36 @@ sys.exit(2)
     )
     script.chmod(0o755)
     return script, vault_dir
+
+
+def _make_fake_launchctl_run() -> Any:
+    """In-process fake launchctl runner: loads bootstrapped plists and runs their ProgramArguments on kickstart."""
+    loaded: dict[str, Path] = {}
+
+    def _run(argv: list[str], **_kw: Any) -> subprocess.CompletedProcess[str]:
+        act = argv[1] if len(argv) > 1 else ""
+        if act == "bootstrap" and len(argv) >= 4:
+            pl = Path(argv[3])
+            obj = plistlib.loads(pl.read_bytes())
+            loaded[str(obj["Label"])] = pl
+            return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+        if act == "kickstart":
+            label = argv[-1].rsplit("/", 1)[-1]
+            pl = loaded.get(label)
+            if not pl or not pl.is_file():
+                return subprocess.CompletedProcess(argv, 113, stdout="", stderr="Could not find service")
+            obj = plistlib.loads(pl.read_bytes())
+            env = dict(os.environ)
+            env.update(obj.get("EnvironmentVariables") or {})
+            r = subprocess.run(obj["ProgramArguments"], env=env, capture_output=True, text=True, timeout=15.0)
+            return subprocess.CompletedProcess(argv, r.returncode, stdout=r.stdout, stderr=r.stderr)
+        if act == "bootout":
+            label = argv[-1].rsplit("/", 1)[-1]
+            loaded.pop(label, None)
+            return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+        return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+
+    return _run
 
 
 class TestWebPushCryptoAndVectors(unittest.TestCase):
@@ -296,6 +333,8 @@ class TestVaultVapidAndChiefWait(unittest.TestCase):
             subject="https://tail00000.ts.net",
             state_dir=self.sd,
             vault_bin=str(fake_vault),
+            launch_agents_dir=self.root / "LaunchAgents",
+            launchctl_run_fn=_make_fake_launchctl_run(),
         )
         self.assertTrue(setup_res["ok"])
         self.assertTrue(setup_res["service_registered"])
@@ -338,7 +377,13 @@ class TestVaultVapidAndChiefWait(unittest.TestCase):
     def test_05_subscription_privacy_410_pruning_and_device_revocation_cleanup(self) -> None:
         """Endpoints/keys stay 0600 and never leak to state/logs; 410 prunes; device revocation removes subscriptions."""
         fake_vault, _ = _make_fake_vault_cli(self.root)
-        webpush.setup_vapid_in_vault(subject="mailto:alerts@example.com", state_dir=self.sd, vault_bin=str(fake_vault))
+        webpush.setup_vapid_in_vault(
+            subject="mailto:alerts@example.com",
+            state_dir=self.sd,
+            vault_bin=str(fake_vault),
+            launch_agents_dir=self.root / "LaunchAgents",
+            launchctl_run_fn=_make_fake_launchctl_run(),
+        )
 
         ua1_priv, ua1_pub = webpush.generate_p256_keypair()
         ua1_auth = os.urandom(16)
@@ -417,7 +462,13 @@ class TestVaultVapidAndChiefWait(unittest.TestCase):
         self.assertEqual(wp0["severity"], "info")
 
         fake_vault, _ = _make_fake_vault_cli(self.root)
-        webpush.setup_vapid_in_vault(subject="mailto:alerts@example.com", state_dir=self.sd, vault_bin=str(fake_vault))
+        webpush.setup_vapid_in_vault(
+            subject="mailto:alerts@example.com",
+            state_dir=self.sd,
+            vault_bin=str(fake_vault),
+            launch_agents_dir=self.root / "LaunchAgents",
+            launchctl_run_fn=_make_fake_launchctl_run(),
+        )
         _, ua_pub = webpush.generate_p256_keypair()
         sub = webpush.register_push_subscription(
             {"endpoint": "https://web.push.apple.com/tok-doc", "keys": {"p256dh": webpush.b64url_encode(ua_pub), "auth": webpush.b64url_encode(os.urandom(16))}},
@@ -465,7 +516,13 @@ class TestWebPushHTTPLifecycle(unittest.IsolatedAsyncioTestCase):
         os.environ["FLEET_DISABLE_BOOT_RELAUNCH"] = "1"
 
         self.fake_vault, self.vault_store = _make_fake_vault_cli(self.root)
-        webpush.setup_vapid_in_vault(subject="https://tail00000.ts.net", state_dir=self.sd, vault_bin=str(self.fake_vault))
+        webpush.setup_vapid_in_vault(
+            subject="https://tail00000.ts.net",
+            state_dir=self.sd,
+            vault_bin=str(self.fake_vault),
+            launch_agents_dir=self.root / "LaunchAgents",
+            launchctl_run_fn=_make_fake_launchctl_run(),
+        )
         _write_json(self.sd / "accounts.json", [])
         _write_json(
             self.sd / "passkeys.json",
@@ -960,7 +1017,13 @@ class TestWebPushHTTPLifecycle(unittest.IsolatedAsyncioTestCase):
 
                 # Migrating to Vault via setup_vapid_in_vault deletes the local private key file!
                 fake_v, _ = _make_fake_vault_cli(Path(td))
-                webpush.setup_vapid_in_vault(subject="mailto:alerts@example.com", state_dir=sd2, vault_bin=str(fake_v))
+                webpush.setup_vapid_in_vault(
+                    subject="mailto:alerts@example.com",
+                    state_dir=sd2,
+                    vault_bin=str(fake_v),
+                    launch_agents_dir=Path(td) / "LaunchAgents",
+                    launchctl_run_fn=_make_fake_launchctl_run(),
+                )
                 self.assertFalse(priv_p.exists())
                 self.assertEqual(webpush.load_vapid_public_config(state_dir=sd2)["key_storage"], "vault")
             finally:

@@ -520,7 +520,7 @@ export const copy = {
     none: "This browser can't receive alerts while Fleet Deck is closed. An iPhone needs iOS 16.4 or later.",
     insecure: "Alerts only work at Fleet Deck's https address. Open it there.",
     blocked: "Blocked. In the iPhone's Settings, open Notifications, then Fleet Deck, and allow them.",
-    notSet: "The Mac has no keys to send them with. In Terminal there, run “fleet push setup”.",
+    notSet: "The Mac has no keys to send them with. Restart Fleet on the Mac to create them.",
     allowed: "Allowed by this phone, but not turned on.",
     delivery: "Delivery to this phone",
     notProven: "Not proven",

@@ -180,6 +180,36 @@ def launchctl_job(
     return run_fn(argv, **kwargs)
 
 
+def launchctl_kickstart_async(
+    label: str,
+    *,
+    uid: int | None = None,
+    allow_rehearsal: bool = False,
+    launchctl_bin: str | None = None,
+) -> subprocess.Popen[bytes]:
+    """Start an allowlisted LaunchAgent via `launchctl kickstart` (NEVER `-k`) without waiting.
+
+    Validates `label` through `validate_launchd_label` / `gui_target` before spawning and reaps the
+    child on a daemon thread so long-running callers never accumulate zombies while short-lived CLI
+    callers still let `launchctl` run in its own session.
+    """
+    import threading
+
+    clean = validate_launchd_label(label, action="kickstart", allow_rehearsal=allow_rehearsal)
+    target = gui_target(clean, action="kickstart", uid=uid, allow_rehearsal=allow_rehearsal)
+    exe = launchctl_bin or shutil.which("launchctl") or "/bin/launchctl"
+    proc = subprocess.Popen(
+        [exe, "kickstart", target],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        close_fds=True,
+    )
+    threading.Thread(target=proc.wait, daemon=True).start()
+    return proc
+
+
 def launchctl_print_gui_domain(
     *,
     uid: int | None = None,
